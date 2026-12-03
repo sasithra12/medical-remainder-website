@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Medical Reminder — Care, on time.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: ['selector', '[data-theme="dark"]'],
+    theme: {
+      extend: {
+        fontFamily: {
+          serif: ['Fraunces', 'ui-serif', 'Georgia', 'serif'],
+          sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        },
+        colors: {
+          bg: 'var(--color-bg)',
+          surface: 'var(--color-surface)',
+          surfacesoft: 'var(--color-surface-soft)',
+          ink: 'var(--color-ink)',
+          inksoft: 'var(--color-ink-soft)',
+          primary: 'var(--color-primary)',
+          primarysoft: 'var(--color-primary-soft)',
+          accent: 'var(--color-accent)',
+          accentsoft: 'var(--color-accent-soft)',
+          danger: 'var(--color-danger)',
+          dangersoft: 'var(--color-danger-soft)',
+          success: 'var(--color-success)',
+          successsoft: 'var(--color-success-soft)',
+          bd: 'var(--color-border)',
+        },
+        borderRadius: { xl2: '1.25rem' },
+      }
+    }
+  }
+</script>
+<style>
+  :root {
+    --color-bg: #F8F7F3;
+    --color-surface: #FFFFFF;
+    --color-surface-soft: #EFF2EE;
+    --color-ink: #1E2A24;
+    --color-ink-soft: #5B6B62;
+    --color-primary: #2F6F5E;
+    --color-primary-soft: #E1ECE8;
+    --color-accent: #E2963C;
+    --color-accent-soft: #FBEBD3;
+    --color-danger: #B54B3A;
+    --color-danger-soft: #F5E1DC;
+    --color-success: #3E8A63;
+    --color-success-soft: #E1EFE7;
+    --color-border: #E4E2D9;
+    --text-scale: 1;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  [data-theme="dark"] {
+    --color-bg: #10201A;
+    --color-surface: #182922;
+    --color-surface-soft: #1F332B;
+    --color-ink: #EDEFE9;
+    --color-ink-soft: #A9B8AE;
+    --color-primary: #57B092;
+    --color-primary-soft: #1E3A31;
+    --color-accent: #F0AC55;
+    --color-accent-soft: #3A2E1C;
+    --color-danger: #E38A78;
+    --color-danger-soft: #3A2620;
+    --color-success: #6FCB98;
+    --color-success-soft: #1E3A2C;
+    --color-border: #2A3B32;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]):not([data-theme="dark"]) {
+      --color-bg: #10201A;
+      --color-surface: #182922;
+      --color-surface-soft: #1F332B;
+      --color-ink: #EDEFE9;
+      --color-ink-soft: #A9B8AE;
+      --color-primary: #57B092;
+      --color-primary-soft: #1E3A31;
+      --color-accent: #F0AC55;
+      --color-accent-soft: #3A2E1C;
+      --color-danger: #E38A78;
+      --color-danger-soft: #3A2620;
+      --color-success: #6FCB98;
+      --color-success-soft: #1E3A2C;
+      --color-border: #2A3B32;
+    }
+  }
+  html, body { height: 100%; }
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    font-size: calc(16px * var(--text-scale));
+    -webkit-font-smoothing: antialiased;
+    transition: background .25s ease, color .25s ease;
+  }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  h1, h2, h3, .font-display { font-family: 'Fraunces', ui-serif, Georgia, serif; }
+  * { scrollbar-width: thin; scrollbar-color: var(--color-border) transparent; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 8px; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes riseIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes popIn { from { opacity: 0; transform: scale(.96) translateY(6px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes ringPulse { 0%,100% { box-shadow: 0 0 0 0 var(--color-accent-soft); } 50% { box-shadow: 0 0 0 8px transparent; } }
+  .animate-rise { animation: riseIn .35s ease both; }
+  .animate-pop { animation: popIn .22s cubic-bezier(.2,.8,.2,1) both; }
+  .animate-toast { animation: toastIn .25s cubic-bezier(.2,.8,.2,1) both; }
+  @media (prefers-reduced-motion: reduce) {
+    .animate-rise, .animate-pop, .animate-toast { animation: none !important; }
+    * { transition-duration: 0.001ms !important; }
+  }
+  button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
+  button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+    outline: 2.5px solid var(--color-primary); outline-offset: 2px; border-radius: 6px;
+  }
+  input, textarea, select {
+    background: var(--color-surface); color: var(--color-ink); border: 1.5px solid var(--color-border);
+  }
+  input::placeholder, textarea::placeholder { color: var(--color-ink-soft); opacity: .8; }
+  .card { background: var(--color-surface); border: 1px solid var(--color-border); }
+  .wide-scroll { overflow-x: auto; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+
+const { useState, useEffect, useMemo, useRef, useCallback } = React;
+
+/* ---------------------------- ICONS ---------------------------- */
+const ICONS = {
+  home: "M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z",
+  pill: "M10.5 20.5 3.5 13.5a5 5 0 1 1 7-7l7 7a5 5 0 1 1-7 7Z|M8 7 17 16",
+  calendar: "M4 5h16v16H4z|M8 3v4|M16 3v4|M4 10h16",
+  droplet: "M12 3s7 7.4 7 12a7 7 0 1 1-14 0c0-4.6 7-12 7-12Z",
+  utensils: "M6 3v7a2 2 0 0 0 4 0V3|M8 10v11|M18 3c-1.7 0-3 2-3 5s1.3 5 3 5|M18 3v18",
+  stethoscope: "M6 3v6a4 4 0 0 0 8 0V3|M10 13v3a5 5 0 0 0 10 0v-2|M20 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z|M6 3H4|M14 3h2",
+  history: "M3 12a9 9 0 1 0 3-6.7|M3 4v5h5|M12 7v5l3 3",
+  bar: "M4 20V10|M12 20V4|M20 20v-7",
+  users: "M16 21v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1|M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8|M22 21v-1a4 4 0 0 0-3-3.9|M16 4.1a4 4 0 0 1 0 7.8",
+  alert: "M12 9v4|M12 17h.01|M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z",
+  settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z|M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.14.42.7 1.51 1.51 1Z",
+  plus: "M12 5v14|M5 12h14",
+  edit: "M12 20h9|M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z",
+  trash: "M3 6h18|M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2|M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6|M10 11v6|M14 11v6",
+  check: "M20 6 9 17l-5-5",
+  x: "M18 6 6 18|M6 6l12 12",
+  chevronRight: "m9 18 6-6-6-6",
+  chevronDown: "m6 9 6 6 6-6",
+  bell: "M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9|M13.7 21a2 2 0 0 1-3.4 0",
+  clock: "M12 6v6l4 2|M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z",
+  phone: "M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 3a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.2-1.3a2 2 0 0 1 2.1-.5c1 .3 2 .5 3 .7a2 2 0 0 1 1.7 2Z",
+  mail: "M4 4h16v16H4z|m22 6-10 7L2 6",
+  user: "M20 21v-1a8 8 0 0 0-16 0v1|M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8",
+  logout: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4|M16 17l5-5-5-5|M21 12H9",
+  moon: "M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z",
+  sun: "M12 3v2|M12 19v2|M4.2 4.2l1.4 1.4|M18.4 18.4l1.4 1.4|M3 12h2|M19 12h2|M4.2 19.8l1.4-1.4|M18.4 5.6l1.4-1.4|M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z",
+  menu: "M4 6h16|M4 12h16|M4 18h16",
+  search: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z|m21 21-4.3-4.3",
+  info: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z|M12 16v-5|M12 8h.01",
+  ambulance: "M2 10h10v8H2z|M12 13h4l3 3v2h-7|M6 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z|M16.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z|M5 12V8|M3 10h4",
+  heart: "M12 21s-7.5-4.6-10-9.3C.5 8.3 2 4.5 6 4c2.2-.3 4 1 6 3.3C14 5 15.8 3.7 18 4c4 .5 5.5 4.3 4 7.7C19.5 16.4 12 21 12 21Z",
+  share: "M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7|M16 6l-4-4-4 4|M12 2v13",
+  save: "M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z|M17 21v-8H7v8|M7 3v5h8",
+  type: "M4 7V4h16v3|M9 20h6|M12 4v16",
+  refresh: "M21 12a9 9 0 1 1-2.6-6.4L21 8|M21 3v5h-5",
+  eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z|M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z",
+  fingerprint: "M12 3a9 9 0 0 0-9 9c0 1.9.4 3.4 1 5|M12 3a9 9 0 0 1 9 9c0 1.4-.2 2.9-.8 4.5|M8 20.5c-.6-1.5-1-3-1-5.5a5 5 0 0 1 10 0c0 .9-.1 1.8-.3 2.6|M12 8a4 4 0 0 0-4 4c0 3.2.9 5 1.4 6.2|M12 8a4 4 0 0 1 4 4c0 1.4-.2 2.8-.6 4|M12 12v2.5",
+  shield: "M12 2 4 5v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10V5Z",
+  lock: "M5 11h14v10H5z|M8 11V7a4 4 0 0 1 8 0v4",
+};
+function Icon({ name, size = 20, className = "", strokeWidth = 2 }) {
+  const d = ICONS[name] || "";
+  const paths = d.split("|");
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className}>
+      {paths.map((p, i) => <path key={i} d={p} />)}
+    </svg>
+  );
+}
+
+/* ---------------------------- HELPERS ---------------------------- */
+const pad = n => String(n).padStart(2, "0");
+function todayKey(d = new Date()) { return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function fmtTime12(hhmm) {
+  const [h, m] = hhmm.split(":").map(Number);
+  const period = h >= 12 ? "PM" : "AM";
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}:${pad(m)} ${period}`;
+}
+function fmtDateLong(d = new Date()) {
+  return d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+}
+function minutesOfDay(hhmm) { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; }
+function timeNowStr(d = new Date()) { return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function uid(prefix = "id") { return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`; }
+function greetingWord(d = new Date()) {
+  const h = d.getHours();
+  if (h < 12) return "Good Morning";
+  if (h < 17) return "Good Afternoon";
+  return "Good Evening";
+}
+function safeStorage() {
+  try { const k = "__mr_test__"; localStorage.setItem(k, "1"); localStorage.removeItem(k); return true; }
+  catch (e) { return false; }
+}
+const STORAGE_KEY = "medreminder_state_v1";
+function loadState() {
+  if (!safeStorage()) return null;
+  try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : null; }
+  catch (e) { return null; }
+}
+function saveState(state) {
+  if (!safeStorage()) return;
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+/* ---------------------------- WEBAUTHN / PASSKEY HELPERS ----------------------------
+   Real browser WebAuthn calls — the platform authenticator (Face ID / Touch ID /
+   Windows Hello / Android fingerprint) handles the actual biometric check. The site
+   never receives fingerprint or face data, only a public key (on registration) and a
+   signed assertion (on later sign-ins), which is how WebAuthn is designed to work. */
+const PASSKEY_STORAGE_KEY = "mr_passkey_credential_id";
+function b64urlEncode(buf) {
+  const bytes = new Uint8Array(buf);
+  let str = "";
+  for (let i = 0; i < bytes.length; i++) str += String.fromCharCode(bytes[i]);
+  return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function b64urlDecode(str) {
+  str = str.replace(/-/g, "+").replace(/_/g, "/");
+  while (str.length % 4) str += "=";
+  const bin = atob(str);
+  const buf = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  return buf.buffer;
+}
+function randomBytes(len = 32) { const a = new Uint8Array(len); crypto.getRandomValues(a); return a; }
+function isWebAuthnSupported() {
+  return typeof window !== "undefined" && !!window.PublicKeyCredential && !!navigator.credentials;
+}
+function getStoredPasskeyId() {
+  if (!safeStorage()) return null;
+  try { return localStorage.getItem(PASSKEY_STORAGE_KEY); } catch (e) { return null; }
+}
+async function registerPasskey(accountLabel) {
+  const userId = randomBytes(16);
+  const publicKey = {
+    challenge: randomBytes(32),
+    rp: { name: "Medical Reminder" },
+    user: { id: userId, name: accountLabel || "patient", displayName: accountLabel || "Patient" },
+    pubKeyCredParams: [{ alg: -7, type: "public-key" }, { alg: -257, type: "public-key" }],
+    authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "preferred" },
+    timeout: 60000,
+    attestation: "none",
+  };
+  const credential = await navigator.credentials.create({ publicKey });
+  const credentialId = b64urlEncode(credential.rawId);
+  if (safeStorage()) localStorage.setItem(PASSKEY_STORAGE_KEY, credentialId);
+  return credentialId;
+}
+async function authenticateWithPasskey(credentialId) {
+  const publicKey = {
+    challenge: randomBytes(32),
+    allowCredentials: [{ id: b64urlDecode(credentialId), type: "public-key" }],
+    userVerification: "required",
+    timeout: 60000,
+  };
+  return navigator.credentials.get({ publicKey });
+}
+
+/* ---------------------------- SHA-256 (for the local emergency PIN fallback) ---------------------------- */
+async function sha256Hex(text) {
+  const data = new TextEncoder().encode(text);
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+/* ---------------------------- BROWSER / DEVICE NOTIFICATIONS ----------------------------
+   Uses the real Notification + Service Worker APIs. Once permission is granted and sw.js
+   is registered (it ships alongside this app when deployed), notifications can be shown
+   even while this tab is in the background. Reliable delivery while the browser itself is
+   fully closed requires a server that can push to the browser (see README.md) — that part
+   isn't simulated here. */
+function isNotificationSupported() { return typeof window !== "undefined" && "Notification" in window; }
+async function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) return null;
+  try { return await navigator.serviceWorker.register("sw.js"); } catch (e) { return null; }
+}
+async function showDeviceNotification(title, body, tag) {
+  if (!isNotificationSupported() || Notification.permission !== "granted") return false;
+  try {
+    if ("serviceWorker" in navigator) {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg && reg.active) { reg.active.postMessage({ type: "SHOW_NOTIFICATION", title, body, tag }); return true; }
+    }
+    new Notification(title, { body, tag });
+    return true;
+  } catch (e) { return false; }
+}
+
+/* ---------------------------- DEMO DATA ---------------------------- */
+function demoData() {
+  return {
+    profile: {
+      name: "Sarah",
+      age: "68",
+      bloodGroup: "O+",
+      allergies: "Penicillin",
+      conditions: "Hypertension, Type 2 Diabetes",
+      textScale: 1,
+      theme: "system",
+      remindersSound: true,
+      snoozeMinutes: 10,
+      waterGoal: 8,
+      notifyCaregiverOnMiss: true,
+      emergencyPinHash: "",
+      pushEnabled: false,
+      emailEnabled: true,
+      smsEnabled: true,
+      notifyEmail: "sasithra13@gmail.com",
+      notifyPhone: "+91 99620 07269",
+    },
+    medicines: [
+      { id: "m1", name: "Amlodipine", dosage: "5 mg", form: "Tablet", quantity: 30, remaining: 18,
+        dateStarted: "2026-08-01", endDate: "", times: ["08:00"], frequency: "Once daily",
+        food: "After food", instructions: "Take with a full glass of water", notes: "For blood pressure" },
+      { id: "m2", name: "Metformin", dosage: "500 mg", form: "Tablet", quantity: 60, remaining: 9,
+        dateStarted: "2026-07-15", endDate: "", times: ["08:30", "20:30"], frequency: "Twice daily",
+        food: "After food", instructions: "", notes: "For blood sugar control" },
+      { id: "m3", name: "Vitamin D3", dosage: "1000 IU", form: "Capsule", quantity: 30, remaining: 22,
+        dateStarted: "2026-09-01", endDate: "2026-12-01", times: ["09:00"], frequency: "Once daily",
+        food: "With breakfast", instructions: "", notes: "" },
+      { id: "m4", name: "Atorvastatin", dosage: "10 mg", form: "Tablet", quantity: 30, remaining: 30,
+        dateStarted: "2026-09-18", endDate: "", times: ["20:00"], frequency: "Once daily",
+        food: "Before food", instructions: "Take at night", notes: "For cholesterol" },
+    ],
+    meals: [
+      { id: "meal_breakfast", label: "Breakfast", time: "08:30", note: "Idli and sambar" },
+      { id: "meal_lunch", label: "Lunch", time: "13:00", note: "Rice, dal, and vegetables" },
+      { id: "meal_dinner", label: "Dinner", time: "20:30", note: "Chapati and curry" },
+    ],
+    waterTimes: ["10:00", "12:30", "16:00", "18:30"],
+    appointments: [
+      { id: "a1", doctor: "Dr. Meera Iyer", specialty: "Cardiologist", date: addDays(1), time: "11:00 AM",
+        location: "Apollo Clinic, Anna Nagar", notes: "Routine blood pressure checkup" },
+      { id: "a2", doctor: "Dr. Arjun Rao", specialty: "General Physician", date: addDays(9), time: "4:30 PM",
+        location: "City Health Center", notes: "Diabetes follow-up and blood work" },
+      { id: "a3", doctor: "Dr. Kavitha Nair", specialty: "Ophthalmologist", date: addDays(-6), time: "10:00 AM",
+        location: "Vision Care Clinic", notes: "Annual eye examination", done: true },
+    ],
+    caregivers: [
+      { id: "c1", name: "Priya Sharma", relation: "Daughter", phone: "+91 98765 43210", email: "priya@example.com", primary: true },
+      { id: "c2", name: "Ravi Sharma", relation: "Son", phone: "+91 91234 56780", email: "ravi@example.com", primary: false },
+    ],
+    completions: {},
+    waterLog: {},
+    missedNotified: {},
+  };
+}
+function addDays(n) {
+  const d = new Date(); d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+
+/* ---------------------------- SMALL UI PRIMITIVES ---------------------------- */
+function Button({ children, variant = "primary", size = "md", className = "", icon, ...props }) {
+  const base = "inline-flex items-center justify-center gap-2 font-semibold rounded-xl transition-all duration-150 active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none";
+  const sizes = { sm: "text-sm px-3 py-2", md: "text-[0.95rem] px-4 py-2.5", lg: "text-base px-6 py-3.5" };
+  const variants = {
+    primary: "bg-primary text-white hover:brightness-110 shadow-sm shadow-black/5",
+    accent: "bg-accent text-white hover:brightness-105 shadow-sm shadow-black/5",
+    soft: "bg-primarysoft text-primary hover:brightness-95",
+    ghost: "bg-transparent text-ink hover:bg-surfacesoft",
+    outline: "bg-transparent border-[1.5px] border-bd text-ink hover:bg-surfacesoft",
+    danger: "bg-danger text-white hover:brightness-110",
+    dangerSoft: "bg-dangersoft text-danger hover:brightness-95",
+  };
+  return (
+    <button className={`${base} ${sizes[size]} ${variants[variant]} ${className}`} {...props}>
+      {icon && <Icon name={icon} size={size === "lg" ? 20 : 18} />}
+      {children}
+    </button>
+  );
+}
+function IconButton({ name, onClick, label, className = "", active=false }) {
+  return (
+    <button onClick={onClick} aria-label={label} title={label}
+      className={`inline-flex items-center justify-center w-10 h-10 rounded-full transition-colors ${active ? "bg-primarysoft text-primary" : "text-inksoft hover:bg-surfacesoft hover:text-ink"} ${className}`}>
+      <Icon name={name} size={19} />
+    </button>
+  );
+}
+function Card({ children, className = "", padded = true }) {
+  return <div className={`card rounded-xl2 ${padded ? "p-5" : ""} ${className}`}>{children}</div>;
+}
+function Badge({ children, tone = "default" }) {
+  const tones = {
+    default: "bg-surfacesoft text-inksoft",
+    success: "bg-successsoft text-success",
+    accent: "bg-accentsoft text-accent",
+    danger: "bg-dangersoft text-danger",
+    primary: "bg-primarysoft text-primary",
+  };
+  return <span className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full ${tones[tone]}`}>{children}</span>;
+}
+function ProgressBar({ value, max, tone = "primary", className = "" }) {
+  const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
+  const colors = { primary: "bg-primary", accent: "bg-accent", success: "bg-success", danger: "bg-danger" };
+  return (
+    <div className={`w-full h-2.5 rounded-full bg-surfacesoft overflow-hidden ${className}`}>
+      <div className={`h-full rounded-full ${colors[tone]} transition-all duration-500`} style={{ width: `${pct}%` }} />
+    </div>
+  );
+}
+function ProgressRing({ value, max, size = 76, tone = "var(--color-primary)", label }) {
+  const pct = max > 0 ? Math.min(1, value / max) : 0;
+  const r = (size - 10) / 2, c = 2 * Math.PI * r;
+  return (
+    <div className="relative" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="-rotate-90">
+        <circle cx={size/2} cy={size/2} r={r} stroke="var(--color-surface-soft)" strokeWidth="8" fill="none" />
+        <circle cx={size/2} cy={size/2} r={r} stroke={tone} strokeWidth="8" fill="none" strokeLinecap="round"
+          strokeDasharray={c} strokeDashoffset={c - pct * c} style={{ transition: "stroke-dashoffset .6s ease" }} />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="font-display text-lg font-semibold leading-none">{value}/{max}</span>
+        {label && <span className="text-[0.65rem] text-inksoft mt-0.5">{label}</span>}
+      </div>
+    </div>
+  );
+}
+function EmptyState({ icon, title, body, action }) {
+  return (
+    <div className="flex flex-col items-center text-center py-14 px-6 animate-rise">
+      <div className="w-16 h-16 rounded-full bg-primarysoft text-primary flex items-center justify-center mb-4">
+        <Icon name={icon} size={28} />
+      </div>
+      <h3 className="font-display text-xl font-semibold mb-1.5">{title}</h3>
+      <p className="text-inksoft max-w-sm mb-5">{body}</p>
+      {action}
+    </div>
+  );
+}
+function Modal({ open, onClose, title, children, wide = false }) {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6" style={{ animation: "fadeIn .18s ease" }}>
+      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
+      <div className={`relative card rounded-t-2xl sm:rounded-xl2 w-full ${wide ? "sm:max-w-2xl" : "sm:max-w-md"} max-h-[92vh] overflow-y-auto animate-pop`}
+        role="dialog" aria-modal="true" aria-label={title}>
+        <div className="flex items-center justify-between px-6 pt-6 pb-2 sticky top-0 bg-surface z-10">
+          <h3 className="font-display text-xl font-semibold">{title}</h3>
+          <IconButton name="x" onClick={onClose} label="Close" />
+        </div>
+        <div className="px-6 pb-6 pt-2">{children}</div>
+      </div>
+    </div>
+  );
+}
+function ConfirmDialog({ open, onClose, onConfirm, title, body, confirmLabel = "Delete", danger = true }) {
+  return (
+    <Modal open={open} onClose={onClose} title={title}>
+      <p className="text-inksoft mb-6">{body}</p>
+      <div className="flex gap-3 justify-end">
+        <Button variant="ghost" onClick={onClose}>Cancel</Button>
+        <Button variant={danger ? "danger" : "primary"} onClick={onConfirm}>{confirmLabel}</Button>
+      </div>
+    </Modal>
+  );
+}
+function Field({ label, children, hint }) {
+  return (
+    <label className="block mb-4">
+      <span className="block text-sm font-semibold mb-1.5 text-ink">{label}</span>
+      {children}
+      {hint && <span className="block text-xs text-inksoft mt-1">{hint}</span>}
+    </label>
+  );
+}
+const inputCls = "w-full rounded-xl px-3.5 py-2.5 text-[0.95rem] focus:border-primary transition-colors";
+
+/* ---------------------------- TOASTS ---------------------------- */
+let toastId = 0;
+function useToasts() {
+  const [toasts, setToasts] = useState([]);
+  const push = useCallback((message, tone = "success") => {
+    const id = ++toastId;
+    setToasts(t => [...t, { id, message, tone }]);
+    setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), 3200);
+  }, []);
+  return [toasts, push];
+}
+function ToastStack({ toasts }) {
+  const icons = { success: "check", danger: "alert", info: "info" };
+  const tones = { success: "bg-success text-white", danger: "bg-danger text-white", info: "bg-primary text-white" };
+  return (
+    <div className="fixed z-[70] bottom-24 sm:bottom-6 left-1/2 -translate-x-1/2 sm:left-auto sm:right-6 sm:translate-x-0 flex flex-col gap-2 items-center sm:items-end px-4 sm:px-0 w-full sm:w-auto pointer-events-none">
+      {toasts.map(t => (
+        <div key={t.id} className={`animate-toast pointer-events-auto flex items-center gap-2.5 ${tones[t.tone]} rounded-xl px-4 py-3 shadow-lg shadow-black/10 text-sm font-medium max-w-sm`}>
+          <Icon name={icons[t.tone]} size={17} />
+          <span>{t.message}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ---------------------------- NAV CONFIG ---------------------------- */
+const NAV_SECTIONS = [
+  { label: "Main", items: [
+    { id: "dashboard", label: "Dashboard", icon: "home" },
+    { id: "medicines", label: "Medicines", icon: "pill" },
+    { id: "schedule", label: "Daily Schedule", icon: "calendar" },
+  ]},
+  { label: "Daily care", items: [
+    { id: "water", label: "Water Reminder", icon: "droplet" },
+    { id: "meals", label: "Meal Reminder", icon: "utensils" },
+    { id: "appointments", label: "Appointments", icon: "stethoscope" },
+  ]},
+  { label: "Insights", items: [
+    { id: "history", label: "History", icon: "history" },
+    { id: "reports", label: "Reports", icon: "bar" },
+  ]},
+  { label: "Support", items: [
+    { id: "caregiver", label: "Caregiver", icon: "users" },
+    { id: "emergency", label: "Emergency", icon: "alert" },
+    { id: "settings", label: "Settings", icon: "settings" },
+  ]},
+];
+const MOBILE_PRIMARY = ["dashboard", "medicines", "schedule", "water"];
+
+/* ---------------------------- APP SHELL ---------------------------- */
+function Sidebar({ page, setPage, profile, onLogout }) {
+  return (
+    <aside className="hidden md:flex md:w-64 shrink-0 flex-col border-r border-bd bg-surface h-screen sticky top-0">
+      <div className="px-6 pt-7 pb-5 flex items-center gap-2.5">
+        <div className="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center shrink-0">
+          <Icon name="pill" size={18} />
+        </div>
+        <span className="font-display text-lg font-semibold leading-tight">Medical<br/>Reminder</span>
+      </div>
+      <nav className="flex-1 overflow-y-auto px-3 pb-4 no-scrollbar">
+        {NAV_SECTIONS.map(section => (
+          <div key={section.label} className="mb-4">
+            <p className="px-3 text-xs font-semibold text-inksoft mb-1.5 mt-3">{section.label}</p>
+            {section.items.map(item => (
+              <button key={item.id} onClick={() => setPage(item.id)}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[0.95rem] font-medium mb-0.5 transition-colors ${page === item.id ? "bg-primarysoft text-primary" : "text-ink hover:bg-surfacesoft"}`}>
+                <Icon name={item.icon} size={19} />
+                {item.label}
+              </button>
+            ))}
+          </div>
+        ))}
+      </nav>
+      <div className="p-3 border-t border-bd">
+        <button onClick={onLogout} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[0.95rem] font-medium text-inksoft hover:bg-surfacesoft hover:text-ink transition-colors">
+          <Icon name="logout" size={19} /> Log out
+        </button>
+      </div>
+    </aside>
+  );
+}
+function MobileNav({ page, setPage, onOpenMore }) {
+  const items = MOBILE_PRIMARY.map(id => NAV_SECTIONS.flatMap(s => s.items).find(i => i.id === id));
+  return (
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface border-t border-bd flex items-stretch"
+      style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}>
+      {items.map(item => (
+        <button key={item.id} onClick={() => setPage(item.id)}
+          className={`flex-1 flex flex-col items-center justify-center gap-1 py-2.5 text-[0.68rem] font-medium ${page === item.id ? "text-primary" : "text-inksoft"}`}>
+          <Icon name={item.icon} size={21} />
+          {item.label.split(" ")[0]}
+        </button>
+      ))}
+      <button onClick={onOpenMore} className="flex-1 flex flex-col items-center justify-center gap-1 py-2.5 text-[0.68rem] font-medium text-inksoft">
+        <Icon name="menu" size={21} />
+        More
+      </button>
+    </nav>
+  );
+}
+function MoreSheet({ open, onClose, page, setPage, onLogout }) {
+  if (!open) return null;
+  const rest = NAV_SECTIONS.flatMap(s => s.items).filter(i => !MOBILE_PRIMARY.includes(i.id));
+  return (
+    <div className="fixed inset-0 z-50 md:hidden flex items-end">
+      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
+      <div className="relative w-full bg-surface rounded-t-2xl p-4 pb-8 animate-pop" style={{ paddingBottom: "calc(2rem + env(safe-area-inset-bottom, 0px))" }}>
+        <div className="w-10 h-1.5 bg-bd rounded-full mx-auto mb-4" />
+        <div className="grid grid-cols-3 gap-3">
+          {rest.map(item => (
+            <button key={item.id} onClick={() => { setPage(item.id); onClose(); }}
+              className={`flex flex-col items-center gap-2 py-4 rounded-xl ${page === item.id ? "bg-primarysoft text-primary" : "bg-surfacesoft text-ink"}`}>
+              <Icon name={item.icon} size={22} />
+              <span className="text-xs font-medium text-center leading-tight">{item.label}</span>
+            </button>
+          ))}
+        </div>
+        <button onClick={() => { onLogout(); onClose(); }} className="w-full mt-4 flex items-center justify-center gap-2 py-3 rounded-xl text-danger font-semibold bg-dangersoft">
+          <Icon name="logout" size={18} /> Log out
+        </button>
+      </div>
+    </div>
+  );
+}
+function Topbar({ profile, page, theme, setTheme }) {
+  const title = (NAV_SECTIONS.flatMap(s => s.items).find(i => i.id === page) || {}).label || "Medical Reminder";
+  return (
+    <header className="sticky top-0 z-30 bg-bg/85 backdrop-blur border-b border-bd px-4 md:px-8 py-3.5 flex items-center justify-between"
+      style={{ paddingTop: "calc(0.875rem + env(safe-area-inset-top, 0px))" }}>
+      <div>
+        <p className="text-xs text-inksoft font-medium md:hidden">{title}</p>
+        <p className="hidden md:block font-display text-lg font-semibold">{title}</p>
+      </div>
+      <div className="flex items-center gap-2">
+        <IconButton name={theme === "dark" ? "sun" : "moon"} label="Toggle theme"
+          onClick={() => setTheme(theme === "dark" ? "light" : "dark")} />
+        <div className="w-9 h-9 rounded-full bg-accent text-white flex items-center justify-center font-semibold text-sm">
+          {profile.name.slice(0,1).toUpperCase()}
+        </div>
+      </div>
+    </header>
+  );
+}
+
+/* ---------------------------- WELCOME / AUTH ---------------------------- */
+const VALID_EMAIL = "sarah@123gmail.com";
+const VALID_PASSWORD = "sarah@123";
+function AuthScreen({ onLogin, pushToast, onEmergencyAccess, emergencyPinHash, patientName }) {
+  const [mode, setMode] = useState("login"); // login | signup | forgot
+  const [remember, setRemember] = useState(true);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [signupName, setSignupName] = useState("");
+  const [error, setError] = useState("");
+
+  const webauthnSupported = isWebAuthnSupported();
+  const [webauthnBusy, setWebauthnBusy] = useState(false);
+  const [emergencyNote, setEmergencyNote] = useState("");
+  const [showPinFallback, setShowPinFallback] = useState(false);
+  const [pinInput, setPinInput] = useState("");
+  const [pinError, setPinError] = useState("");
+
+  async function handleEmergencyAccess() {
+    setEmergencyNote("");
+    if (!webauthnSupported) { setShowPinFallback(true); return; }
+    setWebauthnBusy(true);
+    try {
+      const existingId = getStoredPasskeyId();
+      if (!existingId) {
+        await registerPasskey(email.trim() || VALID_EMAIL);
+        pushToast("Passkey registered on this device for emergency access");
+      } else {
+        await authenticateWithPasskey(existingId);
+      }
+      onEmergencyAccess();
+    } catch (err) {
+      setEmergencyNote("Biometric authentication didn't complete. You can use your emergency PIN instead.");
+      setShowPinFallback(true);
+    } finally {
+      setWebauthnBusy(false);
+    }
+  }
+  async function verifyPin() {
+    if (!emergencyPinHash) { setPinError("No emergency PIN has been set up yet."); return; }
+    const hash = await sha256Hex(pinInput);
+    if (hash === emergencyPinHash) { setShowPinFallback(false); setPinInput(""); setPinError(""); onEmergencyAccess(); }
+    else setPinError("That PIN isn't right. Please try again.");
+  }
+
+  function handleSubmit() {
+    if (mode === "signup") {
+      if (!signupName.trim() || !email.trim() || !password.trim()) {
+        setError("Please fill in every field to create your account.");
+        return;
+      }
+      pushToast("Account created — please log in");
+      setMode("login");
+      setPassword("");
+      setError("");
+      return;
+    }
+    if (email.trim().toLowerCase() === VALID_EMAIL && password === VALID_PASSWORD) {
+      setError("");
+      onLogin();
+    } else {
+      setError("That email or password isn't right. Please try again.");
+    }
+  }
+
+  return (
+    <div className="min-h-screen flex bg-bg">
+      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-primary items-center justify-center p-14">
+        <svg className="absolute inset-0 w-full h-full opacity-[0.14]" viewBox="0 0 400 400" fill="none">
+          <circle cx="330" cy="60" r="140" fill="white" />
+          <circle cx="40" cy="360" r="180" fill="white" />
+        </svg>
+        <div className="relative text-white max-w-md">
+          <div className="w-14 h-14 rounded-2xl bg-white/15 flex items-center justify-center mb-8">
+            <Icon name="pill" size={26} />
+          </div>
+          <h1 className="font-display text-4xl font-semibold leading-tight mb-4">Care that keeps time, so you don't have to.</h1>
+          <p className="text-white/85 text-lg leading-relaxed mb-10">Medicines, water, meals and appointments — gentle reminders for you, clear peace of mind for your family.</p>
+          <div className="flex items-center gap-4 text-white/90">
+            <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
+              <circle cx="36" cy="36" r="34" stroke="white" strokeOpacity="0.35" strokeWidth="2" />
+              <path d="M36 18v18l12 7" stroke="white" strokeWidth="3" strokeLinecap="round" />
+            </svg>
+            <div>
+              <p className="font-display text-2xl font-semibold">8:00 AM</p>
+              <p className="text-white/75 text-sm">Blood pressure medicine, right on schedule</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex-1 flex items-center justify-center p-6 sm:p-10">
+        <div className="w-full max-w-sm animate-rise">
+          <div className="lg:hidden flex items-center gap-2.5 mb-8">
+            <div className="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center">
+              <Icon name="pill" size={18} />
+            </div>
+            <span className="font-display text-lg font-semibold">Medical Reminder</span>
+          </div>
+
+          {mode === "forgot" ? (
+            <React.Fragment>
+              <h2 className="font-display text-2xl font-semibold mb-1.5">Reset your password</h2>
+              <p className="text-inksoft mb-6">Enter the email on your account and we'll send steps to reset it.</p>
+              <Field label="Email address">
+                <input type="email" placeholder="you@example.com" className={inputCls} value={email} onChange={e => setEmail(e.target.value)} />
+              </Field>
+              <Button className="w-full mb-4" size="lg" onClick={() => { pushToast("Password reset link sent (demo)"); setMode("login"); setError(""); }}>
+                Send reset link
+              </Button>
+              <button onClick={() => { setMode("login"); setError(""); }} className="text-primary font-semibold text-sm w-full text-center">Back to login</button>
+            </React.Fragment>
+          ) : (
+            <React.Fragment>
+              <h2 className="font-display text-2xl font-semibold mb-1.5">{mode === "login" ? "Welcome back" : "Create your account"}</h2>
+              <p className="text-inksoft mb-6">{mode === "login" ? "Log in to see today's reminders." : "It takes less than a minute."}</p>
+
+              {mode === "signup" && (
+                <Field label="Full name"><input type="text" placeholder="Your name" className={inputCls} value={signupName} onChange={e => setSignupName(e.target.value)} /></Field>
+              )}
+              <Field label="Email address"><input type="email" placeholder="you@example.com" className={inputCls} value={email} onChange={e => setEmail(e.target.value)} /></Field>
+              <Field label="Password">
+                <input type="password" placeholder="••••••••" className={inputCls} value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  onKeyDown={e => { if (e.key === "Enter") handleSubmit(); }} />
+              </Field>
+
+              {mode === "login" && (
+                <div className="flex items-center justify-between mb-6 -mt-1">
+                  <label className="flex items-center gap-2 text-sm text-inksoft">
+                    <input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} className="rounded" />
+                    Remember me
+                  </label>
+                  <button onClick={() => { setMode("forgot"); setError(""); }} className="text-sm font-semibold text-primary">Forgot password?</button>
+                </div>
+              )}
+
+              {error && (
+                <p className="flex items-center gap-2 text-sm text-danger bg-dangersoft rounded-xl px-3.5 py-2.5 mb-4">
+                  <Icon name="alert" size={15} /> {error}
+                </p>
+              )}
+
+              <Button className="w-full mb-3" size="lg" onClick={handleSubmit}>
+                {mode === "login" ? "Log in" : "Create account"}
+              </Button>
+
+              <p className="text-center text-sm text-inksoft">
+                {mode === "login" ? "New here? " : "Already have an account? "}
+                <button onClick={() => { setMode(mode === "login" ? "signup" : "login"); setError(""); }} className="text-primary font-semibold">
+                  {mode === "login" ? "Sign up" : "Log in"}
+                </button>
+              </p>
+            </React.Fragment>
+          )}
+
+          {mode !== "forgot" && (
+            <React.Fragment>
+              <div className="flex items-center gap-3 my-6">
+                <div className="flex-1 h-px bg-bd" /><span className="text-xs text-inksoft font-medium">or</span><div className="flex-1 h-px bg-bd" />
+              </div>
+              <div className="rounded-xl2 bg-dangersoft p-5">
+                <p className="font-display font-semibold text-danger flex items-center gap-2 mb-1">🚨 Emergency Access</p>
+                <p className="text-sm text-inksoft mb-4">Skip the password and go straight to critical medical info using your device's fingerprint or face.</p>
+                <Button variant="danger" className="w-full" size="lg" icon="fingerprint" disabled={webauthnBusy} onClick={handleEmergencyAccess}>
+                  {webauthnBusy ? "Waiting for device…" : "Continue with Fingerprint / Face ID"}
+                </Button>
+                {!webauthnSupported && <p className="text-xs text-inksoft mt-2.5">Biometric sign-in isn't available on this device or browser — you can use your emergency PIN instead.</p>}
+                {emergencyNote && <p className="text-xs text-danger mt-2.5">{emergencyNote}</p>}
+                <div className="flex items-center justify-between flex-wrap gap-2 mt-3">
+                  <button onClick={() => { setEmergencyNote(""); setPinError(""); setShowPinFallback(true); }} className="text-xs font-semibold text-danger">
+                    Use emergency PIN instead
+                  </button>
+                  <button onClick={onEmergencyAccess} className="text-xs font-semibold text-danger underline underline-offset-2">
+                    I'm a stranger/first responder — skip login
+                  </button>
+                </div>
+                <p className="text-[0.7rem] text-inksoft mt-2.5 leading-relaxed">
+                  Fingerprint, Face ID, and the PIN are fast ways for {patientName} to get in. Anyone helping in an
+                  emergency doesn't need any of those — "skip login" above opens the same limited medical info and
+                  emergency contacts immediately, no password required, the way a phone's medical ID works.
+                </p>
+              </div>
+            </React.Fragment>
+          )}
+        </div>
+      </div>
+
+      <Modal open={showPinFallback} onClose={() => setShowPinFallback(false)} title="Emergency PIN">
+        <p className="text-inksoft mb-4 text-sm">This unlocks a limited emergency view with medical info and emergency contacts only — not your full account.</p>
+        {emergencyPinHash ? (
+          <React.Fragment>
+            <Field label="Emergency PIN">
+              <input type="password" inputMode="numeric" maxLength={6} className={inputCls} value={pinInput}
+                onChange={e => setPinInput(e.target.value.replace(/\D/g, ""))}
+                onKeyDown={e => { if (e.key === "Enter") verifyPin(); }} />
+            </Field>
+            {pinError && <p className="text-sm text-danger mb-3">{pinError}</p>}
+            <Button className="w-full" icon="lock" onClick={verifyPin}>Unlock Emergency Access</Button>
+          </React.Fragment>
+        ) : (
+          <p className="text-sm text-inksoft">No emergency PIN has been set up on this device yet. Log in normally and set one from Settings → Emergency Access.</p>
+        )}
+      </Modal>
+    </div>
+  );
+}
+
+/* ---------------------------- TIMELINE BUILD ---------------------------- */
+function buildTimeline(state) {
+  const items = [];
+  state.medicines.forEach(med => {
+    med.times.forEach(t => {
+      items.push({ id: `${med.id}_${t}`, refId: med.id, type: "medicine", time: t, title: med.name,
+        subtitle: `${med.dosage} · ${med.food}`, icon: "pill" });
+    });
+  });
+  state.meals.forEach(meal => {
+    items.push({ id: meal.id, refId: meal.id, type: "meal", time: meal.time, title: meal.label,
+      subtitle: meal.note, icon: "utensils" });
+  });
+  state.waterTimes.forEach((t, i) => {
+    items.push({ id: `water_${t}`, refId: `water_${i}`, type: "water", time: t, title: "Drink Water",
+      subtitle: "One glass of water", icon: "droplet" });
+  });
+  items.sort((a, b) => minutesOfDay(a.time) - minutesOfDay(b.time));
+  return items;
+}
+function itemStatus(item, completions, nowMin) {
+  const status = completions[item.id];
+  if (status) return status;
+  return minutesOfDay(item.time) < nowMin - 15 ? "missed" : "upcoming";
+}
+
+/* ---------------------------- DASHBOARD ---------------------------- */
+function DashboardPage({ state, setState, pushToast, setPage, openReminderPreview }) {
+  const [now, setNow] = useState(new Date());
+  useEffect(() => { const t = setInterval(() => setNow(new Date()), 30000); return () => clearInterval(t); }, []);
+  const key = todayKey(now);
+  const completions = state.completions[key] || {};
+  const timeline = useMemo(() => buildTimeline(state), [state.medicines, state.meals, state.waterTimes]);
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+
+  const medItems = timeline.filter(i => i.type === "medicine");
+  const medTaken = medItems.filter(i => completions[i.id] === "taken").length;
+  const mealItems = timeline.filter(i => i.type === "meal");
+  const mealTaken = mealItems.filter(i => completions[i.id] === "taken").length;
+  const waterCount = (state.waterLog[key] || []).length;
+  const upcomingAppt = state.appointments.filter(a => !a.done).sort((a,b) => a.date.localeCompare(b.date))[0];
+
+  function markStatus(item, status) {
+    setState(s => ({ ...s, completions: { ...s.completions, [key]: { ...(s.completions[key]||{}), [item.id]: status } } }));
+    pushToast(status === "taken" ? `Marked "${item.title}" as done` : `Marked "${item.title}" as ${status}`, status === "taken" ? "success" : "info");
+  }
+
+  const hasAnyMedicine = state.medicines.length > 0;
+
+  return (
+    <div className="animate-rise">
+      <section className="relative overflow-hidden rounded-xl2 card p-6 sm:p-8 mb-6">
+        <svg className="absolute -right-10 -top-16 opacity-[0.35] pointer-events-none" width="260" height="260" viewBox="0 0 260 260" fill="none">
+          <circle cx="130" cy="130" r="130" fill="var(--color-accent-soft)" />
+        </svg>
+        <div className="relative">
+          <p className="text-inksoft font-medium mb-1">{fmtDateLong(now)}</p>
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold">{greetingWord(now)}, {state.profile.name} 👋</h1>
+          <p className="text-inksoft mt-2 max-w-lg">
+            {hasAnyMedicine ? `You have ${medItems.length - medTaken} medicine${medItems.length - medTaken === 1 ? "" : "s"} left to take today.` : "Add your first medicine to start getting reminders."}
+          </p>
+        </div>
+      </section>
+
+      <section className="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+        <Card className="flex items-center gap-4">
+          <ProgressRing value={medTaken} max={Math.max(medItems.length,1)} tone="var(--color-primary)" size={64} />
+          <div>
+            <p className="text-sm text-inksoft">Today's Medicines</p>
+            <p className="font-display text-xl font-semibold">{medTaken} of {medItems.length}</p>
+          </div>
+        </Card>
+        <Card className="flex items-center gap-4">
+          <div className="w-16 h-16 rounded-full bg-successsoft text-success flex items-center justify-center"><Icon name="check" size={26} /></div>
+          <div>
+            <p className="text-sm text-inksoft">Medicines Taken</p>
+            <p className="font-display text-xl font-semibold">{medTaken}</p>
+          </div>
+        </Card>
+        <Card className="flex items-center gap-4">
+          <div className="w-16 h-16 rounded-full bg-accentsoft text-accent flex items-center justify-center"><Icon name="pill" size={24} /></div>
+          <div>
+            <p className="text-sm text-inksoft">Remaining Today</p>
+            <p className="font-display text-xl font-semibold">{Math.max(medItems.length - medTaken, 0)}</p>
+          </div>
+        </Card>
+        <Card>
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-sm text-inksoft flex items-center gap-1.5"><Icon name="droplet" size={16} /> Water Intake</p>
+            <span className="font-display font-semibold">{waterCount}/{state.profile.waterGoal}</span>
+          </div>
+          <ProgressBar value={waterCount} max={state.profile.waterGoal} tone="accent" />
+          <button onClick={() => setPage("water")} className="text-xs font-semibold text-primary mt-2.5">Log water →</button>
+        </Card>
+        <Card>
+          <p className="text-sm text-inksoft flex items-center gap-1.5 mb-2"><Icon name="stethoscope" size={16} /> Upcoming Appointment</p>
+          {upcomingAppt ? (
+            <React.Fragment>
+              <p className="font-display font-semibold">{upcomingAppt.doctor}</p>
+              <p className="text-xs text-inksoft mt-0.5">{upcomingAppt.specialty} · {upcomingAppt.date} at {upcomingAppt.time}</p>
+            </React.Fragment>
+          ) : <p className="text-sm text-inksoft">No appointments scheduled</p>}
+        </Card>
+        <Card>
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-sm text-inksoft flex items-center gap-1.5"><Icon name="utensils" size={16} /> Today's Meals</p>
+            <span className="font-display font-semibold">{mealTaken}/{mealItems.length}</span>
+          </div>
+          <ProgressBar value={mealTaken} max={mealItems.length} tone="success" />
+        </Card>
+      </section>
+
+      <section className="card rounded-xl2 p-5 sm:p-6">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="font-display text-xl font-semibold">Today's Timeline</h2>
+          <Button size="sm" variant="soft" icon="bell" onClick={openReminderPreview}>Preview reminder</Button>
+        </div>
+        {timeline.length === 0 ? (
+          <EmptyState icon="calendar" title="Nothing scheduled yet" body="Add a medicine to build your daily timeline automatically."
+            action={<Button icon="plus" onClick={() => setPage("medicines")}>Add Medicine</Button>} />
+        ) : (
+          <ol className="relative border-l-2 border-bd ml-3">
+            {timeline.map(item => {
+              const status = itemStatus(item, completions, nowMin);
+              return (
+                <li key={item.id} className="mb-5 ml-6 last:mb-0">
+                  <span className={`absolute -left-[11px] flex items-center justify-center w-5 h-5 rounded-full ring-4 ring-bg ${
+                    status === "taken" ? "bg-success" : status === "missed" ? "bg-danger" : status === "skipped" ? "bg-inksoft" : "bg-accent"}`} />
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-surfacesoft flex items-center justify-center shrink-0">
+                        <Icon name={item.icon} size={18} />
+                      </div>
+                      <div>
+                        <p className="font-semibold leading-tight">{fmtTime12(item.time)} — {item.title}</p>
+                        <p className="text-xs text-inksoft">{item.subtitle}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge tone={status === "taken" ? "success" : status === "missed" ? "danger" : status === "skipped" ? "default" : "accent"}>
+                        {status === "taken" ? "Completed" : status === "missed" ? "Missed" : status === "skipped" ? "Skipped" : "Upcoming"}
+                      </Badge>
+                      {status !== "taken" && (
+                        <Button size="sm" variant="ghost" icon="check" onClick={() => markStatus(item, "taken")}>Mark done</Button>
+                      )}
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </section>
+    </div>
+  );
+}
+
+/* ---------------------------- MEDICINES ---------------------------- */
+const emptyMedicine = {
+  name: "", dosage: "", form: "Tablet", quantity: "", dateStarted: todayKey(), endDate: "",
+  times: ["08:00"], frequency: "Once daily", food: "After food", instructions: "", notes: "",
+};
+function MedicineFormModal({ open, onClose, onSave, initial }) {
+  const [form, setForm] = useState(initial || emptyMedicine);
+  useEffect(() => { setForm(initial || emptyMedicine); }, [initial, open]);
+  function setF(k, v) { setForm(f => ({ ...f, [k]: v })); }
+  function setTime(i, v) { setForm(f => { const t = [...f.times]; t[i] = v; return { ...f, times: t }; }); }
+  function addTime() { setForm(f => ({ ...f, times: [...f.times, "08:00"] })); }
+  function removeTime(i) { setForm(f => ({ ...f, times: f.times.filter((_, idx) => idx !== i) })); }
+  const canSave = form.name.trim() && form.dosage.trim() && form.times.length > 0;
+  return (
+    <Modal open={open} onClose={onClose} title={initial ? "Edit Medicine" : "Add Medicine"} wide>
+      <div className="grid sm:grid-cols-2 gap-x-5">
+        <Field label="Medicine name"><input className={inputCls} value={form.name} onChange={e => setF("name", e.target.value)} placeholder="e.g. Amlodipine" /></Field>
+        <Field label="Dosage"><input className={inputCls} value={form.dosage} onChange={e => setF("dosage", e.target.value)} placeholder="e.g. 5 mg" /></Field>
+        <Field label="Form">
+          <select className={inputCls} value={form.form} onChange={e => setF("form", e.target.value)}>
+            {["Tablet","Capsule","Syrup","Injection","Drops","Ointment"].map(o => <option key={o}>{o}</option>)}
+          </select>
+        </Field>
+        <Field label="Quantity on hand"><input type="number" min="0" className={inputCls} value={form.quantity} onChange={e => setF("quantity", e.target.value)} placeholder="e.g. 30" /></Field>
+        <Field label="Date started"><input type="date" className={inputCls} value={form.dateStarted} onChange={e => setF("dateStarted", e.target.value)} /></Field>
+        <Field label="End date" hint="Optional"><input type="date" className={inputCls} value={form.endDate} onChange={e => setF("endDate", e.target.value)} /></Field>
+        <Field label="Frequency">
+          <select className={inputCls} value={form.frequency} onChange={e => setF("frequency", e.target.value)}>
+            {["Once daily","Twice daily","Three times daily","Weekly","As needed"].map(o => <option key={o}>{o}</option>)}
+          </select>
+        </Field>
+        <Field label="Before / after food">
+          <select className={inputCls} value={form.food} onChange={e => setF("food", e.target.value)}>
+            {["Before food","After food","With food","Empty stomach"].map(o => <option key={o}>{o}</option>)}
+          </select>
+        </Field>
+      </div>
+      <Field label="Reminder times">
+        <div className="flex flex-col gap-2">
+          {form.times.map((t, i) => (
+            <div key={i} className="flex items-center gap-2">
+              <input type="time" className={inputCls} value={t} onChange={e => setTime(i, e.target.value)} />
+              {form.times.length > 1 && <IconButton name="x" label="Remove time" onClick={() => removeTime(i)} />}
+            </div>
+          ))}
+          <Button size="sm" variant="soft" icon="plus" className="self-start" onClick={addTime}>Add another time</Button>
+        </div>
+      </Field>
+      <Field label="Instructions" hint="Optional"><textarea rows="2" className={inputCls} value={form.instructions} onChange={e => setF("instructions", e.target.value)} placeholder="e.g. Take with a full glass of water" /></Field>
+      <Field label="Notes" hint="Optional"><textarea rows="2" className={inputCls} value={form.notes} onChange={e => setF("notes", e.target.value)} placeholder="e.g. For blood pressure" /></Field>
+      <div className="flex justify-end gap-3 mt-2">
+        <Button variant="ghost" onClick={onClose}>Cancel</Button>
+        <Button disabled={!canSave} onClick={() => onSave(form)}>{initial ? "Save changes" : "Add Medicine"}</Button>
+      </div>
+    </Modal>
+  );
+}
+function MedicineDetailsModal({ open, onClose, med }) {
+  if (!med) return null;
+  const rows = [
+    ["Dosage", `${med.dosage} · ${med.form}`], ["Frequency", med.frequency], ["Food timing", med.food],
+    ["Reminder times", med.times.map(fmtTime12).join(", ")], ["Started", med.dateStarted], ["Ends", med.endDate || "Ongoing"],
+    ["Remaining quantity", `${med.remaining} of ${med.quantity}`], ["Instructions", med.instructions || "—"], ["Notes", med.notes || "—"],
+  ];
+  return (
+    <Modal open={open} onClose={onClose} title={med.name}>
+      <div className="divide-y divide-bd">
+        {rows.map(([k,v]) => (
+          <div key={k} className="flex justify-between gap-4 py-2.5 text-sm">
+            <span className="text-inksoft">{k}</span><span className="font-medium text-right">{v}</span>
+          </div>
+        ))}
+      </div>
+    </Modal>
+  );
+}
+function MedicinesPage({ state, setState, pushToast }) {
+  const [showForm, setShowForm] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [details, setDetails] = useState(null);
+  const [deleting, setDeleting] = useState(null);
+  const key = todayKey();
+  const completions = state.completions[key] || {};
+
+  function saveMedicine(form) {
+    const qty = Number(form.quantity) || 0;
+    if (editing) {
+      setState(s => ({ ...s, medicines: s.medicines.map(m => m.id === editing.id ? { ...m, ...form, quantity: qty } : m) }));
+      pushToast(`Updated ${form.name}`);
+    } else {
+      const newMed = { ...form, id: uid("m"), quantity: qty, remaining: qty };
+      setState(s => ({ ...s, medicines: [...s.medicines, newMed] }));
+      pushToast(`Added ${form.name} to your medicines`);
+    }
+    setShowForm(false); setEditing(null);
+  }
+  function deleteMedicine(id) {
+    setState(s => ({ ...s, medicines: s.medicines.filter(m => m.id !== id) }));
+    pushToast("Medicine removed", "info"); setDeleting(null);
+  }
+  function markTaken(med) {
+    const nextTime = med.times.find(t => !completions[`${med.id}_${t}`]) || med.times[0];
+    const itemId = `${med.id}_${nextTime}`;
+    setState(s => ({
+      ...s,
+      completions: { ...s.completions, [key]: { ...(s.completions[key]||{}), [itemId]: "taken" } },
+      medicines: s.medicines.map(m => m.id === med.id ? { ...m, remaining: Math.max(0, m.remaining - 1) } : m),
+    }));
+    pushToast(`Marked ${med.name} as taken`);
+  }
+
+  return (
+    <div className="animate-rise">
+      <div className="flex items-center justify-between mb-5">
+        <p className="text-inksoft">{state.medicines.length} medicine{state.medicines.length === 1 ? "" : "s"} being tracked</p>
+        <Button icon="plus" onClick={() => { setEditing(null); setShowForm(true); }}>Add Medicine</Button>
+      </div>
+
+      {state.medicines.length === 0 ? (
+        <Card><EmptyState icon="pill" title="No medicines yet" body="Add your first medicine to start building reminders and a daily timeline."
+          action={<Button icon="plus" onClick={() => setShowForm(true)}>Add Medicine</Button>} /></Card>
+      ) : (
+        <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          {state.medicines.map(med => {
+            const doneToday = med.times.every(t => completions[`${med.id}_${t}`] === "taken");
+            const nextTime = med.times.find(t => !completions[`${med.id}_${t}`]);
+            const lowStock = med.remaining <= 5;
+            const ended = med.endDate && med.endDate < todayKey();
+            return (
+              <Card key={med.id} className="flex flex-col">
+                <div className="flex items-start justify-between mb-2">
+                  <div className="flex items-center gap-3">
+                    <div className="w-11 h-11 rounded-xl bg-primarysoft text-primary flex items-center justify-center shrink-0"><Icon name="pill" size={20} /></div>
+                    <div>
+                      <p className="font-display font-semibold leading-tight">{med.name}</p>
+                      <p className="text-xs text-inksoft">{med.dosage} · {med.form}</p>
+                    </div>
+                  </div>
+                  <Badge tone={ended ? "default" : doneToday ? "success" : "accent"}>{ended ? "Ended" : doneToday ? "Done today" : "Active"}</Badge>
+                </div>
+                <div className="text-sm text-inksoft space-y-1 mb-3 mt-1">
+                  <p>Next reminder: <span className="font-medium text-ink">{nextTime ? fmtTime12(nextTime) : "All taken today"}</span></p>
+                  <p>Frequency: <span className="font-medium text-ink">{med.frequency}</span></p>
+                  <p>Remaining: <span className={`font-medium ${lowStock ? "text-danger" : "text-ink"}`}>{med.remaining} of {med.quantity}{lowStock ? " · Refill soon" : ""}</span></p>
+                </div>
+                <div className="mt-auto flex flex-wrap gap-2 pt-2">
+                  <Button size="sm" variant="soft" icon="check" disabled={doneToday} onClick={() => markTaken(med)}>Mark Taken</Button>
+                  <Button size="sm" variant="ghost" icon="eye" onClick={() => setDetails(med)}>Details</Button>
+                  <IconButton name="edit" label="Edit" onClick={() => { setEditing(med); setShowForm(true); }} />
+                  <IconButton name="trash" label="Delete" onClick={() => setDeleting(med)} />
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+
+      <MedicineFormModal open={showForm} onClose={() => { setShowForm(false); setEditing(null); }} onSave={saveMedicine} initial={editing} />
+      <MedicineDetailsModal open={!!details} onClose={() => setDetails(null)} med={details} />
+      <ConfirmDialog open={!!deleting} onClose={() => setDeleting(null)} onConfirm={() => deleteMedicine(deleting.id)}
+        title="Delete this medicine?" body={`This removes "${deleting?.name}" and its reminders. This can't be undone.`} />
+    </div>
+  );
+}
+
+/* ---------------------------- SCHEDULE ---------------------------- */
+function SchedulePage({ state, setState, pushToast }) {
+  const [filter, setFilter] = useState("all");
+  const key = todayKey();
+  const completions = state.completions[key] || {};
+  const timeline = useMemo(() => buildTimeline(state), [state.medicines, state.meals, state.waterTimes]);
+  const nowMin = minutesOfDay(timeNowStr());
+  const filtered = timeline.filter(i => filter === "all" || i.type === filter);
+
+  function setStatus(item, status) {
+    setState(s => ({ ...s, completions: { ...s.completions, [key]: { ...(s.completions[key]||{}), [item.id]: status } } }));
+    pushToast(`Marked "${item.title}" as ${status}`, status === "taken" ? "success" : "info");
+  }
+  const tabs = [["all","All"],["medicine","Medicines"],["meal","Meals"],["water","Water"]];
+  return (
+    <div className="animate-rise">
+      <div className="flex gap-2 mb-5 wide-scroll no-scrollbar">
+        {tabs.map(([id,label]) => (
+          <button key={id} onClick={() => setFilter(id)}
+            className={`px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap ${filter === id ? "bg-primary text-white" : "bg-surfacesoft text-inksoft"}`}>{label}</button>
+        ))}
+      </div>
+      <Card>
+        {filtered.length === 0 ? <EmptyState icon="calendar" title="Nothing here" body="There's nothing scheduled in this category yet." /> : (
+          <div className="divide-y divide-bd">
+            {filtered.map(item => {
+              const status = itemStatus(item, completions, nowMin);
+              return (
+                <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-4 first:pt-0 last:pb-0">
+                  <div className="flex items-center gap-3">
+                    <div className="w-11 h-11 rounded-xl bg-surfacesoft flex items-center justify-center shrink-0"><Icon name={item.icon} size={19} /></div>
+                    <div>
+                      <p className="font-semibold">{item.title}</p>
+                      <p className="text-xs text-inksoft">{fmtTime12(item.time)} · {item.subtitle}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Badge tone={status === "taken" ? "success" : status === "missed" ? "danger" : status === "skipped" ? "default" : "accent"}>
+                      {status === "taken" ? "Completed" : status === "missed" ? "Missed" : status === "skipped" ? "Skipped" : "Upcoming"}
+                    </Badge>
+                    {status !== "taken" && <Button size="sm" variant="ghost" icon="check" onClick={() => setStatus(item, "taken")}>Done</Button>}
+                    {status === "upcoming" && <Button size="sm" variant="ghost" onClick={() => setStatus(item, "skipped")}>Skip</Button>}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </Card>
+    </div>
+  );
+}
+
+/* ---------------------------- WATER ---------------------------- */
+function WaterPage({ state, setState, pushToast }) {
+  const key = todayKey();
+  const log = state.waterLog[key] || [];
+  const goal = state.profile.waterGoal;
+  function addGlass() {
+    if (log.length >= goal + 4) return pushToast("That's plenty for today — great job!", "info");
+    setState(s => ({ ...s, waterLog: { ...s.waterLog, [key]: [...(s.waterLog[key]||[]), timeNowStr()] } }));
+    pushToast("Logged a glass of water");
+  }
+  function removeLast() {
+    setState(s => ({ ...s, waterLog: { ...s.waterLog, [key]: (s.waterLog[key]||[]).slice(0,-1) } }));
+  }
+  return (
+    <div className="animate-rise grid lg:grid-cols-2 gap-5">
+      <Card className="flex flex-col items-center justify-center py-10 text-center">
+        <ProgressRing value={log.length} max={goal} size={140} tone="var(--color-accent)" label="glasses" />
+        <h3 className="font-display text-xl font-semibold mt-5">{log.length} of {goal} glasses today</h3>
+        <p className="text-inksoft mt-1 mb-6 max-w-xs">Staying hydrated helps your medicines work the way they should.</p>
+        <div className="flex gap-3">
+          <Button size="lg" icon="plus" variant="accent" onClick={addGlass}>Add a glass</Button>
+          {log.length > 0 && <Button size="lg" variant="ghost" onClick={removeLast}>Undo</Button>}
+        </div>
+      </Card>
+      <Card>
+        <h3 className="font-display text-lg font-semibold mb-3">Reminder times</h3>
+        <div className="space-y-2 mb-6">
+          {state.waterTimes.map(t => (
+            <div key={t} className="flex items-center justify-between bg-surfacesoft rounded-xl px-4 py-3">
+              <span className="flex items-center gap-2 font-medium"><Icon name="clock" size={16} /> {fmtTime12(t)}</span>
+              <Badge tone="accent">Daily</Badge>
+            </div>
+          ))}
+        </div>
+        <h3 className="font-display text-lg font-semibold mb-3">Today's log</h3>
+        {log.length === 0 ? <p className="text-sm text-inksoft">No glasses logged yet today.</p> : (
+          <div className="flex flex-wrap gap-2">
+            {log.map((t,i) => <Badge key={i}>{fmtTime12(t)}</Badge>)}
+          </div>
+        )}
+      </Card>
+    </div>
+  );
+}
+
+/* ---------------------------- MEALS ---------------------------- */
+function MealsPage({ state, setState, pushToast }) {
+  const key = todayKey();
+  const completions = state.completions[key] || {};
+  function toggle(meal) {
+    const id = meal.id;
+    const status = completions[id] === "taken" ? undefined : "taken";
+    setState(s => { const c = { ...(s.completions[key]||{}) }; if (status) c[id] = status; else delete c[id]; return { ...s, completions: { ...s.completions, [key]: c } }; });
+    pushToast(status ? `Marked ${meal.label} as taken` : `Unmarked ${meal.label}`, status ? "success" : "info");
+  }
+  return (
+    <div className="animate-rise grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {state.meals.map(meal => {
+        const done = completions[meal.id] === "taken";
+        return (
+          <Card key={meal.id} className="flex flex-col">
+            <div className="flex items-center justify-between mb-3">
+              <div className="w-11 h-11 rounded-xl bg-successsoft text-success flex items-center justify-center"><Icon name="utensils" size={20} /></div>
+              <Badge tone={done ? "success" : "accent"}>{done ? "Completed" : fmtTime12(meal.time)}</Badge>
+            </div>
+            <p className="font-display font-semibold text-lg">{meal.label}</p>
+            <p className="text-sm text-inksoft mb-4">{meal.note}</p>
+            <Button className="mt-auto" variant={done ? "soft" : "primary"} icon="check" onClick={() => toggle(meal)}>
+              {done ? "Marked as taken" : "Mark as taken"}
+            </Button>
+          </Card>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---------------------------- APPOINTMENTS ---------------------------- */
+const emptyAppt = { doctor: "", specialty: "", date: todayKey(), time: "10:00 AM", location: "", notes: "" };
+function AppointmentFormModal({ open, onClose, onSave }) {
+  const [form, setForm] = useState(emptyAppt);
+  useEffect(() => { if (open) setForm(emptyAppt); }, [open]);
+  const canSave = form.doctor.trim() && form.date;
+  return (
+    <Modal open={open} onClose={onClose} title="Add Appointment">
+      <Field label="Doctor's name"><input className={inputCls} value={form.doctor} onChange={e => setForm(f=>({...f,doctor:e.target.value}))} placeholder="e.g. Dr. Meera Iyer" /></Field>
+      <Field label="Specialty"><input className={inputCls} value={form.specialty} onChange={e => setForm(f=>({...f,specialty:e.target.value}))} placeholder="e.g. Cardiologist" /></Field>
+      <div className="grid grid-cols-2 gap-4">
+        <Field label="Date"><input type="date" className={inputCls} value={form.date} onChange={e => setForm(f=>({...f,date:e.target.value}))} /></Field>
+        <Field label="Time"><input type="text" className={inputCls} value={form.time} onChange={e => setForm(f=>({...f,time:e.target.value}))} placeholder="e.g. 11:00 AM" /></Field>
+      </div>
+      <Field label="Location"><input className={inputCls} value={form.location} onChange={e => setForm(f=>({...f,location:e.target.value}))} placeholder="Clinic or hospital" /></Field>
+      <Field label="Notes" hint="Optional"><textarea rows="2" className={inputCls} value={form.notes} onChange={e => setForm(f=>({...f,notes:e.target.value}))} /></Field>
+      <div className="flex justify-end gap-3 mt-2">
+        <Button variant="ghost" onClick={onClose}>Cancel</Button>
+        <Button disabled={!canSave} onClick={() => onSave(form)}>Add Appointment</Button>
+      </div>
+    </Modal>
+  );
+}
+function AppointmentsPage({ state, setState, pushToast }) {
+  const [showForm, setShowForm] = useState(false);
+  const [canceling, setCanceling] = useState(null);
+  const upcoming = state.appointments.filter(a => !a.done).sort((a,b) => a.date.localeCompare(b.date));
+  const past = state.appointments.filter(a => a.done);
+  function save(form) {
+    setState(s => ({ ...s, appointments: [...s.appointments, { ...form, id: uid("a") }] }));
+    pushToast("Appointment added"); setShowForm(false);
+  }
+  function cancel(id) {
+    setState(s => ({ ...s, appointments: s.appointments.filter(a => a.id !== id) }));
+    pushToast("Appointment cancelled", "info"); setCanceling(null);
+  }
+  function ApptCard({ a, isPast }) {
+    return (
+      <Card className="flex items-start justify-between gap-3 flex-wrap">
+        <div className="flex items-start gap-3">
+          <div className="w-11 h-11 rounded-xl bg-primarysoft text-primary flex items-center justify-center shrink-0"><Icon name="stethoscope" size={20} /></div>
+          <div>
+            <p className="font-display font-semibold">{a.doctor}</p>
+            <p className="text-sm text-inksoft">{a.specialty}</p>
+            <p className="text-sm mt-1"><Icon name="calendar" size={13} className="inline mr-1 -mt-0.5" />{a.date} · {a.time}</p>
+            <p className="text-sm text-inksoft">{a.location}</p>
+            {a.notes && <p className="text-xs text-inksoft mt-1 italic">{a.notes}</p>}
+          </div>
+        </div>
+        {!isPast && <Button size="sm" variant="dangerSoft" onClick={() => setCanceling(a)}>Cancel</Button>}
+      </Card>
+    );
+  }
+  return (
+    <div className="animate-rise">
+      <div className="flex justify-end mb-5"><Button icon="plus" onClick={() => setShowForm(true)}>Add Appointment</Button></div>
+      <h3 className="font-display text-lg font-semibold mb-3">Upcoming</h3>
+      {upcoming.length === 0 ? <Card><EmptyState icon="stethoscope" title="No upcoming appointments" body="Add a doctor's visit to keep track of it here."
+        action={<Button icon="plus" onClick={() => setShowForm(true)}>Add Appointment</Button>} /></Card> : (
+        <div className="space-y-3 mb-8">{upcoming.map(a => <ApptCard key={a.id} a={a} />)}</div>
+      )}
+      {past.length > 0 && (
+        <React.Fragment>
+          <h3 className="font-display text-lg font-semibold mb-3 text-inksoft">Past</h3>
+          <div className="space-y-3 opacity-75">{past.map(a => <ApptCard key={a.id} a={a} isPast />)}</div>
+        </React.Fragment>
+      )}
+      <AppointmentFormModal open={showForm} onClose={() => setShowForm(false)} onSave={save} />
+      <ConfirmDialog open={!!canceling} onClose={() => setCanceling(null)} onConfirm={() => cancel(canceling.id)}
+        title="Cancel appointment?" body={`Cancel the appointment with ${canceling?.doctor}?`} confirmLabel="Cancel appointment" />
+    </div>
+  );
+}
+
+/* ---------------------------- HISTORY ---------------------------- */
+function HistoryPage({ state }) {
+  const days = Array.from({length:7}, (_,i) => addDays(-i));
+  return (
+    <div className="animate-rise space-y-3">
+      {days.map(day => {
+        const timeline = buildTimeline(state);
+        const completions = state.completions[day] || {};
+        const taken = timeline.filter(i => completions[i.id] === "taken").length;
+        const missed = timeline.filter(i => completions[i.id] === "missed" || (!completions[i.id] && day < todayKey())).length;
+        const pct = timeline.length ? Math.round((taken/timeline.length)*100) : 0;
+        return (
+          <Card key={day}>
+            <div className="flex items-center justify-between mb-2">
+              <p className="font-display font-semibold">{day === todayKey() ? "Today" : new Date(day).toLocaleDateString(undefined,{weekday:"long", month:"short", day:"numeric"})}</p>
+              <Badge tone={pct >= 80 ? "success" : pct >= 40 ? "accent" : "danger"}>{pct}% adherence</Badge>
+            </div>
+            <ProgressBar value={taken} max={Math.max(timeline.length,1)} tone={pct >= 80 ? "success" : "accent"} />
+            <p className="text-xs text-inksoft mt-2">{taken} completed{day !== todayKey() ? `, ${missed} missed` : ""} of {timeline.length} scheduled items</p>
+          </Card>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---------------------------- REPORTS ---------------------------- */
+function ReportsPage({ state }) {
+  const days = Array.from({length:7}, (_,i) => addDays(-6+i));
+  const timeline = buildTimeline(state);
+  const dayStats = days.map(day => {
+    const c = state.completions[day] || {};
+    const taken = timeline.filter(i => c[i.id] === "taken").length;
+    return { day, taken, total: timeline.length || 1 };
+  });
+  const maxTotal = Math.max(...dayStats.map(d => d.total), 1);
+  const overallTaken = dayStats.reduce((a,d) => a+d.taken, 0);
+  const overallTotal = dayStats.reduce((a,d) => a+d.total, 0);
+  const overallPct = overallTotal ? Math.round((overallTaken/overallTotal)*100) : 0;
+  const streak = (() => {
+    let s = 0;
+    for (let i = 0; i < 30; i++) {
+      const day = addDays(-i);
+      const c = state.completions[day] || {};
+      const taken = timeline.filter(it => c[it.id] === "taken").length;
+      if (timeline.length && taken === timeline.length) s++; else break;
+    }
+    return s;
+  })();
+  return (
+    <div className="animate-rise space-y-5">
+      <div className="grid sm:grid-cols-3 gap-4">
+        <Card className="text-center"><p className="text-sm text-inksoft mb-1">Overall Adherence</p><p className="font-display text-3xl font-semibold text-primary">{overallPct}%</p></Card>
+        <Card className="text-center"><p className="text-sm text-inksoft mb-1">Current Streak</p><p className="font-display text-3xl font-semibold text-accent">{streak} day{streak===1?"":"s"}</p></Card>
+        <Card className="text-center"><p className="text-sm text-inksoft mb-1">Medicines Tracked</p><p className="font-display text-3xl font-semibold text-success">{state.medicines.length}</p></Card>
+      </div>
+      <Card>
+        <h3 className="font-display text-lg font-semibold mb-5">Last 7 days</h3>
+        <div className="flex items-end justify-between gap-2 h-40">
+          {dayStats.map(d => (
+            <div key={d.day} className="flex-1 flex flex-col items-center gap-2">
+              <div className="w-full flex-1 flex items-end">
+                <div className="w-full rounded-t-lg bg-primary transition-all duration-500" style={{ height: `${(d.taken/maxTotal)*100}%`, minHeight: d.taken > 0 ? "6px" : "0" }} title={`${d.taken}/${d.total}`} />
+              </div>
+              <span className="text-[0.65rem] text-inksoft">{new Date(d.day).toLocaleDateString(undefined,{weekday:"short"})}</span>
+            </div>
+          ))}
+        </div>
+      </Card>
+      <Card>
+        <h3 className="font-display text-lg font-semibold mb-4">Per medicine adherence</h3>
+        <div className="space-y-4">
+          {state.medicines.map(med => {
+            const total = med.times.length * 7;
+            let taken = 0;
+            days.forEach(day => { const c = state.completions[day] || {}; med.times.forEach(t => { if (c[`${med.id}_${t}`] === "taken") taken++; }); });
+            const pct = total ? Math.round((taken/total)*100) : 0;
+            return (
+              <div key={med.id}>
+                <div className="flex justify-between text-sm mb-1"><span className="font-medium">{med.name}</span><span className="text-inksoft">{pct}%</span></div>
+                <ProgressBar value={taken} max={total} tone={pct >= 80 ? "success" : pct >= 40 ? "accent" : "danger"} />
+              </div>
+            );
+          })}
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+/* ---------------------------- CAREGIVER ---------------------------- */
+const emptyCaregiver = { name: "", relation: "", phone: "", email: "" };
+function CaregiverPage({ state, setState, pushToast }) {
+  const [showForm, setShowForm] = useState(false);
+  const [form, setForm] = useState(emptyCaregiver);
+  const [removing, setRemoving] = useState(null);
+  function add() {
+    setState(s => ({ ...s, caregivers: [...s.caregivers, { ...form, id: uid("c") }] }));
+    pushToast("Caregiver added"); setShowForm(false); setForm(emptyCaregiver);
+  }
+  function remove(id) {
+    setState(s => ({ ...s, caregivers: s.caregivers.filter(c => c.id !== id) }));
+    pushToast("Caregiver removed", "info"); setRemoving(null);
+  }
+  function toggleNotify() {
+    setState(s => ({ ...s, profile: { ...s.profile, notifyCaregiverOnMiss: !s.profile.notifyCaregiverOnMiss } }));
+  }
+  return (
+    <div className="animate-rise space-y-5">
+      <Card className="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <p className="font-semibold">Notify caregiver on missed dose</p>
+          <p className="text-sm text-inksoft">Your primary caregiver gets alerted if a medicine is missed (demo).</p>
+        </div>
+        <button onClick={toggleNotify} className={`w-12 h-7 rounded-full p-1 transition-colors ${state.profile.notifyCaregiverOnMiss ? "bg-primary" : "bg-surfacesoft"}`}>
+          <span className={`block w-5 h-5 rounded-full bg-white transition-transform ${state.profile.notifyCaregiverOnMiss ? "translate-x-5" : "translate-x-0"}`} />
+        </button>
+      </Card>
+      <div className="flex items-center justify-between">
+        <h3 className="font-display text-lg font-semibold">Your caregivers</h3>
+        <Button size="sm" icon="plus" onClick={() => setShowForm(true)}>Add Caregiver</Button>
+      </div>
+      {state.caregivers.length === 0 ? <Card><EmptyState icon="users" title="No caregivers added" body="Add a family member so they can be kept in the loop." /></Card> : (
+        <div className="grid sm:grid-cols-2 gap-4">
+          {state.caregivers.map(c => (
+            <Card key={c.id} className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-full bg-accentsoft text-accent flex items-center justify-center font-semibold">{c.name.slice(0,1)}</div>
+                <div>
+                  <p className="font-semibold flex items-center gap-2">{c.name} {c.primary && <Badge tone="primary">Primary</Badge>}</p>
+                  <p className="text-sm text-inksoft">{c.relation}</p>
+                </div>
+              </div>
+              <div className="flex gap-1.5">
+                <a href={`tel:${c.phone.replace(/\s/g,"")}`}><IconButton name="phone" label="Call" /></a>
+                <a href={`mailto:${c.email}`}><IconButton name="mail" label="Email" /></a>
+                <IconButton name="trash" label="Remove" onClick={() => setRemoving(c)} />
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+      <Modal open={showForm} onClose={() => setShowForm(false)} title="Add Caregiver">
+        <Field label="Name"><input className={inputCls} value={form.name} onChange={e=>setForm(f=>({...f,name:e.target.value}))} /></Field>
+        <Field label="Relation"><input className={inputCls} value={form.relation} onChange={e=>setForm(f=>({...f,relation:e.target.value}))} placeholder="e.g. Daughter" /></Field>
+        <Field label="Phone"><input className={inputCls} value={form.phone} onChange={e=>setForm(f=>({...f,phone:e.target.value}))} placeholder="+91 ..." /></Field>
+        <Field label="Email"><input className={inputCls} value={form.email} onChange={e=>setForm(f=>({...f,email:e.target.value}))} /></Field>
+        <div className="flex justify-end gap-3"><Button variant="ghost" onClick={() => setShowForm(false)}>Cancel</Button><Button disabled={!form.name} onClick={add}>Add</Button></div>
+      </Modal>
+      <ConfirmDialog open={!!removing} onClose={() => setRemoving(null)} onConfirm={() => remove(removing.id)} title="Remove caregiver?" body={`Remove ${removing?.name} from your caregivers?`} />
+    </div>
+  );
+}
+
+/* ---------------------------- EMERGENCY ---------------------------- */
+function EmergencyPage({ state, pushToast }) {
+  const primary = state.caregivers.find(c => c.primary) || state.caregivers[0];
+  return (
+    <div className="animate-rise space-y-5">
+      <Card className="bg-danger text-white border-none flex flex-col sm:flex-row items-center justify-between gap-4 p-6">
+        <div>
+          <p className="font-display text-2xl font-semibold mb-1">Need help right now?</p>
+          <p className="text-white/85">This calls emergency ambulance services.</p>
+        </div>
+        <a href="tel:108"><Button size="lg" className="bg-white !text-danger hover:brightness-95" icon="ambulance">Call 108 — Ambulance</Button></a>
+      </Card>
+      <div className="grid sm:grid-cols-2 gap-4">
+        <Card>
+          <h3 className="font-display text-lg font-semibold mb-3">Quick contacts</h3>
+          <div className="space-y-2">
+            {primary && (
+              <div className="flex items-center justify-between bg-surfacesoft rounded-xl px-4 py-3">
+                <div><p className="font-medium">{primary.name}</p><p className="text-xs text-inksoft">{primary.relation} · Primary caregiver</p></div>
+                <a href={`tel:${primary.phone.replace(/\s/g,"")}`}><IconButton name="phone" label="Call" /></a>
+              </div>
+            )}
+            <div className="flex items-center justify-between bg-surfacesoft rounded-xl px-4 py-3">
+              <div><p className="font-medium">Police</p><p className="text-xs text-inksoft">Emergency line</p></div>
+              <a href="tel:100"><IconButton name="phone" label="Call police" /></a>
+            </div>
+            <div className="flex items-center justify-between bg-surfacesoft rounded-xl px-4 py-3">
+              <div><p className="font-medium">Fire services</p><p className="text-xs text-inksoft">Emergency line</p></div>
+              <a href="tel:101"><IconButton name="phone" label="Call fire services" /></a>
+            </div>
+          </div>
+        </Card>
+        <Card>
+          <h3 className="font-display text-lg font-semibold mb-3">My medical info</h3>
+          <div className="space-y-2 text-sm">
+            <div className="flex justify-between py-1.5 border-b border-bd"><span className="text-inksoft">Blood group</span><span className="font-medium">{state.profile.bloodGroup || "—"}</span></div>
+            <div className="flex justify-between py-1.5 border-b border-bd"><span className="text-inksoft">Allergies</span><span className="font-medium">{state.profile.allergies || "None reported"}</span></div>
+            <div className="flex justify-between py-1.5"><span className="text-inksoft">Conditions</span><span className="font-medium text-right">{state.profile.conditions || "None reported"}</span></div>
+          </div>
+          <p className="text-xs text-inksoft mt-3">Keep this updated in Settings so it's ready if you ever need it.</p>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------- SETTINGS ---------------------------- */
+function Toggle({ checked, onChange }) {
+  return (
+    <button onClick={() => onChange(!checked)} className={`w-12 h-7 rounded-full p-1 transition-colors shrink-0 ${checked ? "bg-primary" : "bg-surfacesoft"}`}>
+      <span className={`block w-5 h-5 rounded-full bg-white transition-transform ${checked ? "translate-x-5" : "translate-x-0"}`} />
+    </button>
+  );
+}
+function NotificationsCard({ state, setState, pushToast }) {
+  const p = state.profile;
+  const supported = isNotificationSupported();
+  const permission = supported ? Notification.permission : "unsupported";
+  const [explainOpen, setExplainOpen] = useState(false);
+
+  function setP(k, v) { setState(s => ({ ...s, profile: { ...s.profile, [k]: v } })); }
+
+  async function confirmEnablePush() {
+    setExplainOpen(false);
+    const result = await Notification.requestPermission();
+    if (result === "granted") {
+      await registerServiceWorker();
+      setP("pushEnabled", true);
+      pushToast("Push notifications enabled on this device");
+      showDeviceNotification("🔔 Medical Reminder", "You'll now get reminders on this device, even in the background.");
+    } else {
+      pushToast("Notifications weren't allowed. You can turn them on later from your browser's site settings.", "info");
+    }
+  }
+  function handlePushToggle(v) {
+    if (!v) { setP("pushEnabled", false); return; }
+    if (!supported) { pushToast("This browser doesn't support notifications", "danger"); return; }
+    if (permission === "granted") { setP("pushEnabled", true); registerServiceWorker(); return; }
+    if (permission === "denied") { pushToast("Notifications are blocked for this site in your browser settings.", "danger"); return; }
+    setExplainOpen(true);
+  }
+
+  return (
+    <Card className="space-y-4">
+      <div>
+        <h3 className="font-display text-lg font-semibold">Notification Settings</h3>
+        <p className="text-sm text-inksoft mt-1">Choose how you'd like to be reminded about medicines, water, meals and appointments.</p>
+      </div>
+
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <p className="font-medium">Push notifications</p>
+          <p className="text-sm text-inksoft">Real device alerts, even when this tab is in the background{permission === "denied" ? " — currently blocked in your browser" : ""}.</p>
+        </div>
+        <Toggle checked={!!p.pushEnabled && permission === "granted"} onChange={handlePushToggle} />
+      </div>
+
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <p className="font-medium">Email notifications</p>
+          <p className="text-sm text-inksoft">Sent to the address below.</p>
+        </div>
+        <Toggle checked={!!p.emailEnabled} onChange={v => setP("emailEnabled", v)} />
+      </div>
+      {p.emailEnabled && (
+        <Field label="Notification email"><input type="email" className={inputCls} value={p.notifyEmail} onChange={e => setP("notifyEmail", e.target.value)} placeholder="you@example.com" /></Field>
+      )}
+
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <p className="font-medium">SMS notifications</p>
+          <p className="text-sm text-inksoft">Sent to the number below.</p>
+        </div>
+        <Toggle checked={!!p.smsEnabled} onChange={v => setP("smsEnabled", v)} />
+      </div>
+      {p.smsEnabled && (
+        <Field label="Notification phone number"><input type="tel" className={inputCls} value={p.notifyPhone} onChange={e => setP("notifyPhone", e.target.value)} placeholder="+91 ..." /></Field>
+      )}
+
+      <p className="text-xs text-inksoft bg-surfacesoft rounded-xl p-3 leading-relaxed">
+        Push notifications work right in this browser using the real Notification and Service Worker APIs.
+        Email and SMS need a small backend connected to a provider (for example SendGrid or Twilio) to actually
+        send messages — this app saves your preference and contact details so that backend has what it needs;
+        see <span className="font-medium">README.md</span> for how to wire it up.
+      </p>
+
+      <Modal open={explainOpen} onClose={() => setExplainOpen(false)} title="Allow notifications?">
+        <p className="text-inksoft mb-5">Medical Reminder would like to send you notifications so you don't miss a scheduled medicine, meal, or water reminder — and to alert you if one goes unmarked and is missed — even if this tab isn't active. Your browser will now ask you to confirm.</p>
+        <div className="flex justify-end gap-3">
+          <Button variant="ghost" onClick={() => setExplainOpen(false)}>Not now</Button>
+          <Button onClick={confirmEnablePush}>Continue</Button>
+        </div>
+      </Modal>
+    </Card>
+  );
+}
+
+function EmergencyAccessCard({ state, setState, pushToast }) {
+  const [pin, setPin] = useState("");
+  const [confirmPin, setConfirmPin] = useState("");
+  const hasPin = !!state.profile.emergencyPinHash;
+  const [hasPasskey, setHasPasskey] = useState(() => !!getStoredPasskeyId());
+  const webauthnSupported = isWebAuthnSupported();
+
+  async function savePin() {
+    if (pin.length < 4) { pushToast("PIN must be at least 4 digits", "danger"); return; }
+    if (pin !== confirmPin) { pushToast("PINs don't match", "danger"); return; }
+    const hash = await sha256Hex(pin);
+    setState(s => ({ ...s, profile: { ...s.profile, emergencyPinHash: hash } }));
+    pushToast("Emergency PIN saved");
+    setPin(""); setConfirmPin("");
+  }
+  function clearPasskey() {
+    if (safeStorage()) localStorage.removeItem(PASSKEY_STORAGE_KEY);
+    setHasPasskey(false);
+    pushToast("Passkey removed from this device", "info");
+  }
+
+  return (
+    <Card>
+      <h3 className="font-display text-lg font-semibold mb-1">Emergency Access</h3>
+      <p className="text-sm text-inksoft mb-4">Fingerprint / Face ID and an emergency PIN let you — or someone helping you — reach the Emergency Medical Profile from the login screen without the full password.</p>
+
+      <div className="flex items-center justify-between gap-4 mb-4 bg-surfacesoft rounded-xl px-4 py-3">
+        <div className="flex items-center gap-3">
+          <Icon name="fingerprint" size={20} className="text-primary" />
+          <div>
+            <p className="font-medium text-sm">Biometric passkey</p>
+            <p className="text-xs text-inksoft">{!webauthnSupported ? "Not supported on this device/browser" : hasPasskey ? "Registered on this device" : "Not set up yet — will register on first use"}</p>
+          </div>
+        </div>
+        {hasPasskey && <Button size="sm" variant="dangerSoft" onClick={clearPasskey}>Remove</Button>}
+      </div>
+
+      <div className="grid sm:grid-cols-2 gap-4 mb-2">
+        <Field label={hasPin ? "New emergency PIN" : "Set an emergency PIN"} hint="4–6 digits">
+          <input type="password" inputMode="numeric" maxLength={6} className={inputCls} value={pin} onChange={e => setPin(e.target.value.replace(/\D/g,""))} />
+        </Field>
+        <Field label="Confirm PIN">
+          <input type="password" inputMode="numeric" maxLength={6} className={inputCls} value={confirmPin} onChange={e => setConfirmPin(e.target.value.replace(/\D/g,""))} />
+        </Field>
+      </div>
+      <Button size="sm" icon="lock" onClick={savePin}>{hasPin ? "Update PIN" : "Save PIN"}</Button>
+    </Card>
+  );
+}
+
+function SettingsPage({ state, setState, theme, setTheme, pushToast, onLogout, onReset }) {
+  const p = state.profile;
+  function setP(k, v) { setState(s => ({ ...s, profile: { ...s.profile, [k]: v } })); }
+  const [confirmReset, setConfirmReset] = useState(false);
+  return (
+    <div className="animate-rise space-y-5 max-w-2xl">
+      <Card>
+        <h3 className="font-display text-lg font-semibold mb-4">Profile</h3>
+        <div className="flex items-center gap-4 mb-5">
+          <div className="w-16 h-16 rounded-full bg-accent text-white flex items-center justify-center font-display font-semibold text-2xl">{p.name.slice(0,1).toUpperCase()}</div>
+          <div className="flex-1 grid sm:grid-cols-2 gap-4">
+            <Field label="Name"><input className={inputCls} value={p.name} onChange={e => setP("name", e.target.value)} /></Field>
+            <Field label="Age"><input className={inputCls} value={p.age} onChange={e => setP("age", e.target.value)} /></Field>
+          </div>
+        </div>
+        <div className="grid sm:grid-cols-2 gap-4">
+          <Field label="Blood group"><input className={inputCls} value={p.bloodGroup} onChange={e => setP("bloodGroup", e.target.value)} /></Field>
+          <Field label="Allergies"><input className={inputCls} value={p.allergies} onChange={e => setP("allergies", e.target.value)} /></Field>
+        </div>
+        <Field label="Medical conditions"><input className={inputCls} value={p.conditions} onChange={e => setP("conditions", e.target.value)} /></Field>
+      </Card>
+
+      <Card>
+        <h3 className="font-display text-lg font-semibold mb-4">Accessibility</h3>
+        <p className="text-sm font-semibold mb-2 flex items-center gap-2"><Icon name="type" size={16} /> Text size</p>
+        <div className="flex gap-2 mb-1">
+          {[["1","Normal"],["1.15","Large"],["1.3","Extra large"]].map(([val,label]) => (
+            <button key={val} onClick={() => setP("textScale", val)}
+              className={`flex-1 py-2.5 rounded-xl text-sm font-semibold border-[1.5px] ${String(p.textScale)===val ? "bg-primary text-white border-primary" : "border-bd text-ink"}`}>{label}</button>
+          ))}
+        </div>
+      </Card>
+
+      <Card>
+        <h3 className="font-display text-lg font-semibold mb-4">Appearance</h3>
+        <div className="flex gap-2">
+          {[["system","System"],["light","Light"],["dark","Dark"]].map(([val,label]) => (
+            <button key={val} onClick={() => setTheme(val)}
+              className={`flex-1 py-2.5 rounded-xl text-sm font-semibold border-[1.5px] ${theme===val ? "bg-primary text-white border-primary" : "border-bd text-ink"}`}>{label}</button>
+          ))}
+        </div>
+      </Card>
+
+      <Card className="space-y-4">
+        <h3 className="font-display text-lg font-semibold">Reminders</h3>
+        <div className="flex items-center justify-between"><div><p className="font-medium">Reminder sound</p><p className="text-sm text-inksoft">Play a sound when a reminder appears</p></div><Toggle checked={p.remindersSound} onChange={v=>setP("remindersSound",v)} /></div>
+        <div className="flex items-center justify-between gap-4">
+          <div><p className="font-medium">Snooze duration</p><p className="text-sm text-inksoft">How long "Snooze" delays a reminder</p></div>
+          <select className={`${inputCls} w-28`} value={p.snoozeMinutes} onChange={e=>setP("snoozeMinutes", Number(e.target.value))}>
+            {[5,10,15,30].map(m => <option key={m} value={m}>{m} min</option>)}
+          </select>
+        </div>
+        <div className="flex items-center justify-between gap-4">
+          <div><p className="font-medium">Daily water goal</p><p className="text-sm text-inksoft">Number of glasses per day</p></div>
+          <input type="number" min="1" max="16" className={`${inputCls} w-20`} value={p.waterGoal} onChange={e=>setP("waterGoal", Math.max(1,Number(e.target.value)||1))} />
+        </div>
+      </Card>
+
+      <NotificationsCard state={state} setState={setState} pushToast={pushToast} />
+      <EmergencyAccessCard state={state} setState={setState} pushToast={pushToast} />
+
+      <Card className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="font-semibold">Reset demo data</p>
+          <p className="text-sm text-inksoft">Clears everything and restores the sample medicines.</p>
+        </div>
+        <Button variant="dangerSoft" icon="refresh" onClick={() => setConfirmReset(true)}>Reset</Button>
+      </Card>
+      <Button variant="outline" icon="logout" className="w-full" onClick={onLogout}>Log out</Button>
+      <ConfirmDialog open={confirmReset} onClose={() => setConfirmReset(false)} onConfirm={() => { onReset(); setConfirmReset(false); }}
+        title="Reset all data?" body="This restores the sample medicines and clears anything you've added or logged." confirmLabel="Reset" />
+    </div>
+  );
+}
+
+/* ---------------------------- REMINDER MODAL ---------------------------- */
+function ReminderModal({ item, onClose, onAction }) {
+  if (!item) return null;
+  return (
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-6" style={{ animation: "fadeIn .2s ease" }}>
+      <div className="absolute inset-0 bg-black/50" />
+      <div className="relative card rounded-xl2 w-full max-w-sm p-7 text-center animate-pop">
+        <div className="w-16 h-16 rounded-full bg-accentsoft text-accent flex items-center justify-center mx-auto mb-4" style={{animation:"ringPulse 2s ease-in-out infinite"}}>
+          <Icon name="pill" size={28} />
+        </div>
+        <h3 className="font-display text-xl font-semibold mb-1">Time for your medicine 💊</h3>
+        <p className="text-inksoft mb-5">It's time to take:</p>
+        <div className="bg-surfacesoft rounded-xl p-4 text-left mb-6 space-y-1">
+          <p className="font-display font-semibold text-lg">{item.title}</p>
+          <p className="text-sm text-inksoft">{item.subtitle}</p>
+          <p className="text-sm text-inksoft">Time: {fmtTime12(item.time)}</p>
+          {item.instructions && <p className="text-sm text-inksoft">Instructions: {item.instructions}</p>}
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          <Button variant="ghost" onClick={() => onAction("skipped")}>Skip</Button>
+          <Button variant="soft" onClick={() => onAction("snoozed")}>Snooze</Button>
+          <Button variant="primary" icon="check" onClick={() => onAction("taken")}>Taken</Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------- ROOT APP ---------------------------- */
+function App() {
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [emergencyOnly, setEmergencyOnly] = useState(false);
+  const [state, setState] = useState(() => loadState() || demoData());
+  const [page, setPage] = useState("dashboard");
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [theme, setTheme] = useState(() => (loadState() || {}).profile?.theme || "system");
+  const [toasts, pushToast] = useToasts();
+  const [reminderItem, setReminderItem] = useState(null);
+
+  useEffect(() => { saveState(state); }, [state]);
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === "system") root.removeAttribute("data-theme");
+    else root.setAttribute("data-theme", theme);
+  }, [theme]);
+  useEffect(() => {
+    document.documentElement.style.setProperty("--text-scale", String(state.profile.textScale || 1));
+  }, [state.profile.textScale]);
+  // Reconnect to the service worker on load if push notifications were already enabled here.
+  useEffect(() => { if (state.profile.pushEnabled) registerServiceWorker(); }, []);
+
+  // Checks every 20s for a medicine due right now. Shows the in-page reminder modal, and — when
+  // push notifications are enabled and permission is granted — also fires a real browser/device
+  // notification via showDeviceNotification(). This still depends on the tab/browser process being
+  // open; genuinely reliable delivery while the browser is fully closed needs a backend push
+  // server (see README.md), which this static, backend-less app doesn't have.
+  useEffect(() => {
+    const check = () => {
+      const key = todayKey();
+      const completions = state.completions[key] || {};
+      const timeline = buildTimeline(state).filter(i => i.type === "medicine");
+      const now = timeNowStr();
+      const due = timeline.find(i => i.time === now && !completions[i.id]);
+      if (due && !reminderItem) {
+        const med = state.medicines.find(m => m.id === due.refId);
+        setReminderItem({ ...due, instructions: med?.instructions });
+        if (state.profile.pushEnabled) {
+          showDeviceNotification("🔔 Medicine Reminder", `It is time to take your scheduled medicine: ${due.title}${med ? " (" + med.dosage + ")" : ""}.`, due.id);
+        }
+      }
+    };
+    const t = setInterval(check, 20000);
+    return () => clearInterval(t);
+  }, [state, reminderItem]);
+
+  // Checks every 60s for medicines, water, and meals that have gone unmarked past their grace
+  // window (itemStatus() treats anything 15+ minutes late as "missed"). Fires one device
+  // notification per missed item per day — only while Push notifications are turned on in
+  // Settings and permission is granted — and remembers which ones it already notified about
+  // (state.missedNotified) so it doesn't repeat the same alert every minute.
+  useEffect(() => {
+    if (!state.profile.pushEnabled) return;
+    const check = () => {
+      const key = todayKey();
+      const completions = state.completions[key] || {};
+      const alreadyNotified = state.missedNotified[key] || {};
+      const nowMin = minutesOfDay(timeNowStr());
+      const timeline = buildTimeline(state).filter(i => i.type === "medicine" || i.type === "water" || i.type === "meal");
+      const newlyMissed = timeline.filter(i => itemStatus(i, completions, nowMin) === "missed" && !alreadyNotified[i.id]);
+      if (newlyMissed.length === 0) return;
+      newlyMissed.forEach(item => {
+        const label = item.type === "medicine" ? "💊 Missed Medicine" : item.type === "water" ? "💧 Missed Water Reminder" : "🍽️ Missed Meal";
+        showDeviceNotification(label, `You missed "${item.title}" scheduled for ${fmtTime12(item.time)}.`, `missed_${item.id}`);
+      });
+      setState(s => {
+        const k = todayKey();
+        const prev = s.missedNotified[k] || {};
+        const updated = { ...prev };
+        newlyMissed.forEach(item => { updated[item.id] = true; });
+        return { ...s, missedNotified: { ...s.missedNotified, [k]: updated } };
+      });
+    };
+    const t = setInterval(check, 60000);
+    return () => clearInterval(t);
+  }, [state]);
+
+  function handleReminderAction(action) {
+    if (!reminderItem) return;
+    const key = todayKey();
+    if (action === "snoozed") {
+      pushToast(`Snoozed for ${state.profile.snoozeMinutes} minutes`, "info");
+      setReminderItem(null);
+      return;
+    }
+    setState(s => ({ ...s, completions: { ...s.completions, [key]: { ...(s.completions[key]||{}), [reminderItem.id]: action } } }));
+    pushToast(action === "taken" ? `Marked "${reminderItem.title}" as taken` : `Marked "${reminderItem.title}" as skipped`, action === "taken" ? "success" : "info");
+    setReminderItem(null);
+  }
+  function openReminderPreview() {
+    const timeline = buildTimeline(state).filter(i => i.type === "medicine");
+    if (timeline.length === 0) { pushToast("Add a medicine first to preview a reminder", "info"); return; }
+    const item = timeline[0];
+    const med = state.medicines.find(m => m.id === item.refId);
+    setReminderItem({ ...item, instructions: med?.instructions });
+  }
+  function handleLogout() { setLoggedIn(false); setEmergencyOnly(false); setPage("dashboard"); }
+  function handleReset() { const d = demoData(); setState(d); pushToast("Demo data has been reset"); }
+  function handleEmergencyAccess() {
+    setLoggedIn(true); setEmergencyOnly(true); setPage("emergency");
+    pushToast("Emergency access granted — limited view");
+  }
+
+  if (!loggedIn) {
+    return <AuthScreen onLogin={() => setLoggedIn(true)} pushToast={pushToast}
+      onEmergencyAccess={handleEmergencyAccess} emergencyPinHash={state.profile.emergencyPinHash} patientName={state.profile.name} />;
+  }
+
+  if (emergencyOnly) {
+    return (
+      <div className="min-h-screen flex flex-col bg-bg">
+        <header className="px-4 sm:px-8 py-4 flex items-center justify-between border-b border-bd bg-dangersoft"
+          style={{ paddingTop: "calc(1rem + env(safe-area-inset-top, 0px))" }}>
+          <div className="flex items-center gap-2 text-danger font-semibold"><Icon name="alert" size={18} /> Emergency Access — limited view</div>
+          <Button size="sm" variant="ghost" icon="logout" onClick={handleLogout}>Exit</Button>
+        </header>
+        <main className="flex-1 px-4 sm:px-8 py-6 max-w-3xl w-full mx-auto">
+          <EmergencyPage state={state} pushToast={pushToast} />
+          <div className="mt-6 text-center">
+            <Button variant="soft" onClick={handleLogout}>Log in for full access</Button>
+          </div>
+        </main>
+        <ToastStack toasts={toasts} />
+      </div>
+    );
+  }
+
+  const pages = {
+    dashboard: <DashboardPage state={state} setState={setState} pushToast={pushToast} setPage={setPage} openReminderPreview={openReminderPreview} />,
+    medicines: <MedicinesPage state={state} setState={setState} pushToast={pushToast} />,
+    schedule: <SchedulePage state={state} setState={setState} pushToast={pushToast} />,
+    water: <WaterPage state={state} setState={setState} pushToast={pushToast} />,
+    meals: <MealsPage state={state} setState={setState} pushToast={pushToast} />,
+    appointments: <AppointmentsPage state={state} setState={setState} pushToast={pushToast} />,
+    history: <HistoryPage state={state} />,
+    reports: <ReportsPage state={state} />,
+    caregiver: <CaregiverPage state={state} setState={setState} pushToast={pushToast} />,
+    emergency: <EmergencyPage state={state} pushToast={pushToast} />,
+    settings: <SettingsPage state={state} setState={setState} theme={theme} setTheme={setTheme} pushToast={pushToast} onLogout={handleLogout} onReset={handleReset} />,
+  };
+
+  return (
+    <div className="flex min-h-screen">
+      <Sidebar page={page} setPage={setPage} profile={state.profile} onLogout={handleLogout} />
+      <div className="flex-1 min-w-0 flex flex-col">
+        <Topbar profile={state.profile} page={page} theme={theme === "system" ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? "dark" : "light") : theme} setTheme={setTheme} />
+        <main className="flex-1 px-4 sm:px-6 md:px-8 py-6 pb-28 md:pb-10 max-w-6xl w-full mx-auto">
+          {pages[page]}
+        </main>
+      </div>
+      <MobileNav page={page} setPage={setPage} onOpenMore={() => setMoreOpen(true)} />
+      <MoreSheet open={moreOpen} onClose={() => setMoreOpen(false)} page={page} setPage={setPage} onLogout={handleLogout} />
+      <ToastStack toasts={toasts} />
+      <ReminderModal item={reminderItem} onClose={() => setReminderItem(null)} onAction={handleReminderAction} />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
